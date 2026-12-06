@@ -76,7 +76,7 @@ Empresas que prestam serviços de operação de pátio logístico, como a movime
 \en{\semEN}
 
 \pt{%
-A taxa cobrada se forma numa cadeia de multiplicações. Parte-se do salário por hora $p$ que a empresa precisa pagar na região; acrescentam-se os encargos sobre a folha, $c$, como fração do salário (impostos do empregador, benefícios e seguros); corrige-se pela razão $h$ entre horas pagas e horas faturáveis, que cobre treinamento, substituições e horas sem faturamento; e divide-se por $1-m$, em que $m$ é a margem sobre o preço:
+A taxa cobrada se forma numa cadeia de multiplicações. Parte-se do salário por hora $p$ que a empresa precisa pagar na região; acrescentam-se os encargos sobre a folha, $c$, como fração do salário (impostos do empregador, benefícios e seguros); corrige-se pela razão $h$ entre horas pagas e horas faturáveis, que cobre férias e feriados pagos, treinamento, substituições e outras horas sem faturamento; e divide-se por $1-m$, em que $m$ é a margem sobre o preço:
 }
 \en{\semEN}
 \begin{equation}
@@ -84,7 +84,7 @@ A taxa cobrada se forma numa cadeia de multiplicações. Parte-se do salário po
 b = \frac{p\,(1+c)\,h}{1-m}.
 \end{equation}
 \pt{%
-Encargos, fator de horas e margem são parâmetros definidos pela gestão. A parte estimada, e a fonte de quase toda a incerteza numa região nova, é o salário $p$. A Figura~\ref{fig:cadeia} mostra a cadeia com um exemplo ilustrativo, de números fictícios: um salário estimado de \num{\exSalario}~US\$/h, com faixa de \num{\exSalarioInf} a \num{\exSalarioSup}, vira uma taxa de \num{\exTaxa}~US\$/h, com faixa de \num{\exTaxaInf} a \num{\exTaxaSup}. A faixa do salário passa inteira para a taxa, multiplicada por $(1+c)h/(1-m)$, que no exemplo vale \num{\exFator}: cada dólar de erro no salário vira \num{\exFator} dólares de erro no preço.
+Encargos e margem são parâmetros definidos pela gestão. O fator de horas costuma ser também um valor fixo, igual para todas as unidades, mas varia com a operação de cada uma; o projeto propõe estimá-lo por unidade com o mesmo método usado para o salário (Seção~\ref{sec:fatorh}). A parte estimada, e a fonte de quase toda a incerteza numa região nova, é o salário $p$. A Figura~\ref{fig:cadeia} mostra a cadeia com um exemplo ilustrativo, de números fictícios: um salário estimado de \num{\exSalario}~US\$/h, com faixa de \num{\exSalarioInf} a \num{\exSalarioSup}, vira uma taxa de \num{\exTaxa}~US\$/h, com faixa de \num{\exTaxaInf} a \num{\exTaxaSup}. A faixa do salário passa inteira para a taxa, multiplicada por $(1+c)h/(1-m)$, que no exemplo vale \num{\exFator}: cada dólar de erro no salário vira \num{\exFator} dólares de erro no preço.
 }
 \en{\semEN}
 
@@ -96,8 +96,8 @@ Encargos, fator de horas e margem são parâmetros definidos pela gestão. A par
 \label{fig:cadeia}
 \includegraphics[width=\textwidth]{\arqfig{fig_cadeia}}
 \fonte{\tr%
-  {Fonte: elaborado pelo autor. Os valores são ilustrativos e não vêm de nenhuma base de dados. Linha tracejada: os dados internos entram só para calibrar o modelo.}%
-  {Source: prepared by the author. Values are illustrative and do not come from any dataset. Dashed line: internal data enter only to calibrate the model.}}
+  {Fonte: elaborado pelo autor. Os valores são ilustrativos e não vêm de nenhuma base de dados. Linha tracejada: os dados internos entram só para calibrar o modelo do salário e, com as horas da operação, o fator $h$ (Seção~\ref{sec:fatorh}).}%
+  {Source: prepared by the author. Values are illustrative and do not come from any dataset. Dashed line: internal data enter only to calibrate the wage model and, through the operation's hours, the factor $h$ (Section~\ref{sec:fatorh}).}}
 \end{figure}
 
 \pt{%
@@ -217,7 +217,12 @@ Uma faixa de incerteza só é útil se cumprir o que promete: um intervalo de 90
 \label{sec:metodologia}
 
 \pt{%
-O estudo é comparativo e observacional, em três níveis: descritivo, com o mapa do salário de mercado por área pequena e ocupação, a dispersão entre as fontes e a posição dos salários internos em relação ao mercado; preditivo, com a estimativa do salário e da taxa, com intervalo, na escada de modelos da Seção~\ref{sec:escada}; e prescritivo, com a escolha da margem sob incerteza sobre a chance de ganho. A unidade de análise é a combinação de área pequena, ocupação e período. A área pequena é o código postal de três dígitos (ZIP3), que agrupa os códigos de cinco dígitos de uma região. As ocupações-alvo são motoristas de caminhão pesado e operadores de equipamento de movimentação de carga, nos códigos 53-3032 e 53-7051 da classificação ocupacional padrão dos Estados Unidos (SOC).
+O estudo é comparativo e observacional, em três níveis: descritivo, com o mapa do salário de mercado por área pequena e ocupação, a dispersão entre as fontes e a posição dos salários internos em relação ao mercado; preditivo, com a estimativa do salário e da taxa, com intervalo, na escada de modelos da Seção~\ref{sec:escada}; e prescritivo, com a escolha da margem sob incerteza sobre a chance de ganho. A unidade de análise é a combinação de área pequena, ocupação e período. A área pequena é o código postal de três dígitos (ZIP3), que agrupa os códigos de cinco dígitos de uma região. As ocupações-alvo são motoristas de caminhão pesado, operadores de equipamento de movimentação de carga e trabalhadores de movimentação manual de carga, nos códigos 53-3032, 53-7051 e 53-7062 da classificação ocupacional padrão dos Estados Unidos (SOC).
+}
+\en{\semEN}
+
+\pt{%
+A decisão de preço, porém, não é tomada por ocupação, e sim por função e turno, que precisam de definição operacional. A função é o tipo de serviço vendido por hora: manobra de carretas no pátio, transporte de carretas entre instalações próximas (\textit{shuttle}), portaria, checagem de carretas refrigeradas e frete cobrado por hora. Cada função será ligada a uma ou mais das três ocupações da SOC numa tabela de correspondência definida com a operação, por exemplo o frete por hora aos motoristas de caminhão pesado e a manobra de pátio aos operadores de equipamento de movimentação \preencher{definir a correspondência entre função e ocupação}. Quando uma função corresponder a mais de uma ocupação, o salário de mercado será a combinação ponderada das ocupações, e a análise de sensibilidade vai comparar as alternativas. O turno é o 1º, o 2º ou o 3º, identificado nas horas da folha de pagamento pelo diferencial de turno, que marca as horas trabalhadas no 2º e no 3º turnos; os códigos desse diferencial variam entre estados e serão harmonizados antes do uso.
 }
 \en{\semEN}
 
@@ -240,7 +245,7 @@ As três hipóteses têm hipótese nula, teste e critério de decisão definidos
 \en{\semEN}
 
 \pt{%
-\textbf{H3 (decisão, exploratória).} A probabilidade de ganho cai com a razão entre o preço e o mercado, e o custo retrospectivo do erro de preço (Seção~\ref{sec:custo}) é menor com o melhor modelo do que com a média de pesos fixos. As hipóteses nulas são que o coeficiente da razão de preço seja maior ou igual a zero e que a diferença de custo seja menor ou igual a zero. Serão avaliadas pela distribuição \textit{a posteriori} do coeficiente e pelo intervalo \textit{bootstrap} da diferença de custo. Com dezenas de propostas ganhas, H3 será tratada como exploratória: um resultado nulo será relatado como falta de evidência, e não como ausência de efeito, com análise de sensibilidade às distribuições \textit{a priori}.
+\textbf{H3 (decisão, exploratória).} A probabilidade de ganho cai com a razão entre o preço e o mercado, e o custo retrospectivo do erro de preço (Seção~\ref{sec:custo}) é menor com o melhor modelo do que com a média de pesos fixos. As hipóteses nulas são que o coeficiente da razão de preço seja maior ou igual a zero e que a diferença de custo seja menor ou igual a zero. Serão avaliadas pela distribuição \textit{a posteriori} do coeficiente e pelo intervalo \textit{bootstrap} da diferença de custo. Com dezenas de propostas ganhas, H3 será tratada como exploratória: um resultado nulo será relatado como falta de evidência, e não como ausência de efeito, com análise de sensibilidade às distribuições \textit{a priori}. H3 depende do histórico de propostas ganhas e perdidas, cuja atualização está interrompida. Ela será testada se essa fonte voltar a ser atualizada a tempo do último semestre do cronograma (Seção~\ref{sec:cronograma}); se não voltar, vale o plano alternativo da Seção~\ref{sec:riscos}, e H3 fica como trabalho futuro.
 }
 \en{\semEN}
 
@@ -273,14 +278,20 @@ HUD-USPS \parencite{hud2025crosswalk} & \tr{código postal de 5 dígitos para co
 \addlinespace
 \tr{Salário mínimo (DOL)}{Minimum wage (DOL)} \parencite{dol2025minwage} & \tr{estado (e alguns municípios)}{state (and some localities)} & \tr{muda por lei, em geral uma vez por ano}{changes by law, usually once a year} & \tr{exato}{exact} & \tr{covariável e piso da recomendação}{covariate and floor for the recommendation} \\
 \addlinespace
-\tr{Dados internos}{Internal data} & \tr{unidade e cliente}{site and client} & \tr{contínua}{continuous} & \tr{poucas observações}{few observations} & \tr{camada interna, validação e H3}{internal layer, validation and H3} \\
+\tr{Salário interno}{Internal wages} & \tr{unidade, função e data de vigência; usado só agregado por unidade e função, com número mínimo de pessoas por célula}{site, role and effective date; used only aggregated by site and role, with a minimum number of people per cell} & \tr{a cada mudança de salário, agregado por mês}{at each wage change, aggregated by month} & \tr{poucas unidades; células pequenas}{few sites; small cells} & \tr{camada interna de M3 ($p_s$) e validação por unidade}{internal layer of M3 ($p_s$) and site validation} \\
+\addlinespace
+\tr{Taxa faturada}{Billed rates} & \tr{cliente e tipo de serviço, localizados pelo endereço de faturamento}{client and service type, located by billing address} & \tr{mensal; líquida de créditos e ajustes}{monthly; net of credits and adjustments} & \tr{poucos clientes}{few clients} & \tr{validação da taxa e nível de preço da empresa}{rate validation and the company's price level} \\
+\addlinespace
+\tr{Horas da operação}{Operating hours} & \tr{unidade}{site} & \tr{mensal; semanas de folha e de fatura não coincidem}{monthly; payroll and invoice weeks do not match} & \tr{razão mensal ruidosa; somada em vários meses}{noisy monthly ratio; summed over several months} & \tr{fator de horas $h$ e participação de cada turno}{hours factor $h$ and share of each shift} \\
+\addlinespace
+\tr{Propostas}{Proposals} & \tr{proposta}{proposal} & \tr{por proposta; atualização interrompida}{per proposal; updates interrupted} & \tr{dezenas de ganhas}{tens of wins} & \tr{H3, se a atualização voltar}{H3, if updates resume} \\
 \bottomrule
 \end{tabularx}
 \fonte{\tr{Fonte: elaborado pelo autor, com base na documentação das fontes citadas.}{Source: prepared by the author, based on the documentation of the sources cited.}}
 \end{quadro}
 
 \pt{%
-As fontes internas são o salário pago por hora, por unidade e função; a taxa faturada por hora, por cliente; e o histórico de propostas ganhas e perdidas, com preço e data. São poucas observações, na ordem de dezenas de unidades e clientes faturados por hora e de dezenas de propostas ganhas. Por isso entram para calibrar o nível de mercado à realidade da empresa e para validar, e não para treinar um modelo flexível. As regras de acesso e de uso estão na Seção~\ref{sec:etica}.
+Três fontes internas entram no modelo e na validação, cada uma com um papel (Quadro~\ref{qua:fontes}). A primeira é o histórico de salário-hora por unidade, função e data de vigência, que permite reconstruir o salário em vigor em cada mês \preencher{conferir a granularidade: se o histórico registra o diferencial de turno ou só o salário-base}. Ele será usado só agregado por unidade, função e período, com um número mínimo de pessoas por célula, e nunca no nível individual; é o $p_s$ da camada interna do modelo (Seção~\ref{sec:escada}). A segunda é a taxa faturada por hora, por cliente, tipo de serviço e mês, calculada como o valor faturado sobre as horas faturadas, líquida de créditos e ajustes, para refletir o que o cliente de fato pagou; as faturas canceladas por inteiro saem da conta. A terceira são as horas da operação por unidade e mês: horas trabalhadas, horas pagas sem trabalho (férias, feriados e licenças), horas extras e horas do 2º e do 3º turnos, comparadas com as horas faturadas no mesmo período. Delas saem o fator de horas $h$ (Seção~\ref{sec:fatorh}) e a participação de cada turno. Completa o conjunto o histórico de propostas ganhas e perdidas, com preço e data, necessário para H3 e hoje sem atualização (Seção~\ref{sec:riscos}). São poucas observações, na ordem de dezenas de unidades e clientes faturados por hora e de dezenas de propostas ganhas. Por isso entram para calibrar o nível de mercado à realidade da empresa e para validar, e não para treinar um modelo flexível. As regras de acesso e de uso estão na Seção~\ref{sec:etica}.
 }
 \en{\semEN}
 
@@ -297,10 +308,21 @@ A validação com dados públicos terá duas versões. Na transversal, a área d
 }
 \en{\semEN}
 
+\pt{%
+A validação temporal impõe duas exigências à base. A primeira é guardar cada edição das fontes públicas como foi publicada, e não substituí-la pela mais recente: uma carga nova acrescenta uma edição, sem apagar as anteriores. A segunda é ter, desde o início, duas séries que uma base voltada só para a consulta corrente não precisaria: a série histórica das RPP, com todos os anos de referência e não só o mais recente, já que as edições do BEA também revisam os anos anteriores \preencher{conferir na documentação do BEA}; e as estimativas da OEWS para as áreas não metropolitanas, com a lista de condados de cada uma, sem as quais a parte de um ZIP3 fora das áreas metropolitanas cairia na média do estado (Seção~\ref{sec:correspondencia}).
+}
+\en{\semEN}
+
 \subsection{\tr{Correspondência geográfica}{Geographic correspondence}}
+\label{sec:correspondencia}
 
 \pt{%
-A passagem das áreas publicadas para o ZIP3 será feita em duas etapas. Primeiro, os códigos de cinco dígitos serão ligados aos condados e às áreas metropolitanas pelos pesos do HUD-USPS \parencite{hud2025crosswalk}, que dão a fração dos endereços de cada código postal em cada condado. Depois, os pesos $\omega_{ag}$ de cada ZIP3 $a$ para cada área publicada $g$ sairão da agregação desses pesos, ponderada pelos endereços comerciais, que estão mais perto de onde ficam os empregos do que os residenciais. Como essa escolha é uma decisão de modelagem, a análise de sensibilidade vai compará-la com pesos por endereços residenciais e por emprego no condado. A parte de um ZIP3 que fica fora de qualquer área metropolitana usará a estimativa da área não metropolitana do estado, em geral menos precisa, e a variância de uma combinação de áreas somará as variâncias amostrais ponderadas pelos quadrados dos pesos \parencite{gotway2002}.
+A passagem das áreas publicadas para o ZIP3 será feita em duas etapas. Primeiro, os códigos de cinco dígitos serão ligados aos condados e às áreas metropolitanas pelos pesos do HUD-USPS \parencite{hud2025crosswalk}, que dão a fração dos endereços de cada código postal em cada condado. Depois, os pesos $\omega_{ag}$ de cada ZIP3 $a$ para cada área publicada $g$ sairão da agregação desses pesos, ponderada pelos endereços comerciais, que estão mais perto de onde ficam os empregos do que os residenciais. Como essa escolha é uma decisão de modelagem, a análise de sensibilidade vai compará-la com pesos por endereços residenciais e por emprego no condado. A parte de um ZIP3 que fica fora de qualquer área metropolitana usará a estimativa da área não metropolitana da OEWS que contém o condado, em geral menos precisa; as áreas micropolitanas, que a OEWS não publica à parte, entram nessas áreas não metropolitanas. A variância de uma combinação de áreas somará as variâncias amostrais ponderadas pelos quadrados dos pesos \parencite{gotway2002}.
+}
+\en{\semEN}
+
+\pt{%
+A linha de base da escada de modelos (M0, Seção~\ref{sec:escada}) usará a versão mais simples dessa correspondência: cada código postal de cinco dígitos será ligado a uma única área metropolitana, a principal, que concentra a maior fração dos seus endereços comerciais, e, quando a maior parte desses endereços estiver fora de qualquer área metropolitana, ao estado. O degrau seguinte troca essa ligação única pelos pesos $\omega_{ag}$, o que permite medir quanto da diferença entre os métodos vem só da correspondência geográfica.
 }
 \en{\semEN}
 
@@ -322,13 +344,13 @@ Os métodos serão comparados numa escada de cinco degraus (Quadro~\ref{qua:esca
 \toprule
 \tr{Degrau}{Step} & \tr{O que faz}{What it does} & \tr{Ideia acrescentada}{Idea added} \\
 \midrule
-\tr{M0: média de pesos fixos}{M0: fixed-weight average} & \tr{média das fontes com pesos definidos pela gestão; faixa, quando há, por regra prática}{average of sources with weights set by management; band, if any, by rule of thumb} & \tr{linha de base: o método atual}{baseline: the current method} \\
+\tr{M0: média de pesos fixos}{M0: fixed-weight average} & \tr{média das fontes com pesos definidos pela gestão; cada código postal ligado à área metropolitana principal (maior fração de endereços comerciais) ou, sem ela, ao estado; faixa, quando há, por regra prática}{average of sources with weights set by management; each ZIP code linked to its primary metro area (largest share of business addresses) or, failing that, to the state; band, if any, by rule of thumb} & \tr{linha de base: o método atual}{baseline: the current method} \\
 \addlinespace
-\tr{M1: estimativa direta}{M1: direct estimate} & \tr{salário OEWS das áreas publicadas que cobrem o ZIP3, combinadas pelos pesos de correspondência}{OEWS wage of the published areas covering the ZIP3, combined by the correspondence weights} & \tr{mudança de suporte explícita}{explicit change of support} \\
+\tr{M1: estimativa direta}{M1: direct estimate} & \tr{salário OEWS das áreas publicadas que cobrem o ZIP3, combinadas pelos pesos de correspondência $\omega_{ag}$ no lugar da área principal de M0}{OEWS wage of the published areas covering the ZIP3, combined by the correspondence weights $\omega_{ag}$ instead of M0's primary area} & \tr{mudança de suporte explícita}{explicit change of support} \\
 \addlinespace
 \tr{M2: Fay-Herriot}{M2: Fay-Herriot} & \tr{modelo de nível de área com covariáveis públicas}{area-level model with public covariates} & \tr{peso pela precisão e encolhimento}{precision weighting and shrinkage} \\
 \addlinespace
-\tr{M3: hierárquico com camada interna}{M3: hierarchical with internal layer} & \tr{M2 mais os salários internos, com efeito de unidade e nível da empresa em relação ao mercado}{M2 plus internal wages, with a site effect and the company's level relative to the market} & \tr{calibração com dados internos}{calibration with internal data} \\
+\tr{M3: hierárquico com camada interna}{M3: hierarchical with internal layer} & \tr{M2 mais o salário-hora interno agregado por unidade, função e turno, com efeito de unidade, diferencial de turno e nível da empresa em relação ao mercado}{M2 plus internal hourly wages aggregated by site, role and shift, with a site effect, a shift differential and the company's level relative to the market} & \tr{calibração com dados internos}{calibration with internal data} \\
 \addlinespace
 \tr{M4: conformal}{M4: conformal} & \tr{intervalos conformais sobre M0 e sobre o melhor entre M2 e M3}{conformal intervals on M0 and on the best of M2 and M3} & \tr{cobertura garantida sob hipóteses fracas}{coverage guaranteed under weak assumptions} \\
 \bottomrule
@@ -345,11 +367,12 @@ Seja $y_{go}$ o logaritmo do salário médio publicado para a área $g$ e a ocup
 \begin{gathered}
 y_{go} = \theta_{go} + e_{go}, \quad e_{go} \sim \mathcal{N}(0, \psi_{go}), \qquad
 \theta_{go} = \mathbf{x}_{g}^\top \bm{\beta}_o + u_{g}, \quad u_g \sim \mathcal{N}(0, \sigma_u^2), \\
-\log p_{s} = \textstyle\sum_{g} \omega_{a(s)g}\, \theta_{g\,o(s)} + \alpha + \delta_{t(s)} + v_s, \qquad v_s \sim \mathcal{N}(0, \sigma_v^2),
+\log p_{s} = \textstyle\sum_{g} \omega_{a(s)g}\, \theta_{g\,o(s)} + \alpha + \delta_{t(s)} + v_{u(s)} + \varepsilon_s, \\
+v_u \sim \mathcal{N}(0, \sigma_v^2), \qquad \varepsilon_s \sim \mathcal{N}(0, \sigma_\varepsilon^2/n_s),
 \end{gathered}
 \end{equation}
 \pt{%
-em que $\theta_{go}$ é o salário verdadeiro da área; $\mathbf{x}_g$ reúne as covariáveis públicas do Quadro~\ref{qua:fontes}; $p_s$ é o salário pago pela empresa na unidade $s$; $a(s)$, $o(s)$ e $t(s)$ são a área pequena, a ocupação e o turno da unidade; $\omega_{ag}$ são os pesos de correspondência; $\alpha$ mede quanto a empresa paga acima ou abaixo do mercado; e $\delta_t$ é o diferencial por turno. Como as fontes públicas não separam turno, $\delta_t$ será estimado com os dados internos, com distribuição \textit{a priori} informada pela literatura de diferenciais compensatórios, e sua incerteza entra na faixa. M2 é o mesmo modelo sem a segunda linha. Nele, o preditor da área é
+em que $\theta_{go}$ é o salário verdadeiro da área; $\mathbf{x}_g$ reúne as covariáveis públicas do Quadro~\ref{qua:fontes}; $s$ indexa uma célula interna, isto é, uma combinação de unidade, função e turno num período, com pelo menos o número mínimo de pessoas; $p_s$ é o salário-hora médio pago pela empresa na célula, calculado a partir do histórico de salários em vigor no período; $u(s)$, $a(s)$, $o(s)$ e $t(s)$ são a unidade, a área pequena da unidade, a ocupação correspondente à função e o turno; $n_s$ é o número de pessoas na célula; $\omega_{ag}$ são os pesos de correspondência; $\alpha$ mede quanto a empresa paga acima ou abaixo do mercado; $v_u$ é o efeito da unidade; e $\delta_t$ é o diferencial por turno. Como as fontes públicas não separam turno, $\delta_t$ será estimado com os dados internos, comparando células do 1º, do 2º e do 3º turnos da mesma unidade, com distribuição \textit{a priori} informada pela literatura de diferenciais compensatórios, e sua incerteza entra na faixa. M2 é o mesmo modelo sem a segunda linha. Nele, o preditor da área é
 }
 \en{\semEN}
 \begin{equation}
@@ -366,10 +389,28 @@ ou seja, o peso $\gamma_{go}$ da estimativa direta cresce com a sua precisão, e
 }
 \en{\semEN}
 
-\subsection{\tr{Validação}{Validation}}
+\subsection{\tr{Fator de horas por unidade}{Hours factor by site}}
+\label{sec:fatorh}
 
 \pt{%
-A validação terá duas frentes, ambas fora da amostra. Com dados públicos, cada área metropolitana será deixada de fora por vez, e seu salário publicado será previsto pelos degraus M0 a M4 a partir das demais áreas e das covariáveis. Para imitar uma área sem histórico, a área deixada de fora perde também a própria estimativa direta. Como há centenas de áreas e várias edições, essa frente tem poder estatístico e não depende da empresa. Com dados internos, cada unidade será deixada de fora, e seu salário pago e sua taxa faturada serão previstos. As métricas são o erro absoluto médio, em dólares por hora e em porcentagem; a cobertura dos intervalos de 50\% e de 90\%; e o escore de intervalo.
+O fator de horas $h$ da Equação~\eqref{eq:taxa} costuma ser um valor único, fixado pela gestão para todas as unidades. Os dados de horas da operação permitem estimá-lo por unidade, como segunda aplicação do mesmo método hierárquico. Para a unidade $u$ e o mês $k$, sejam $P_{uk}$ as horas pagas, trabalhadas ou não (férias, feriados e licenças), e $F_{uk}$ as horas faturadas. A razão mensal $P_{uk}/F_{uk}$ é ruidosa, porque as semanas da folha e as da fatura não coincidem e um mês pode receber uma semana a mais de um lado do que do outro. Por isso a estimativa direta somará vários meses, $\hat h_u = \sum_k P_{uk} \big/ \sum_k F_{uk}$, e a sua variância $\psi_u$ virá da variação entre os meses \preencher{definir a janela, por exemplo 6 ou 12 meses}. O modelo repete a forma de \textcite{fay1979}:
+}
+\en{\semEN}
+\begin{equation}
+\label{eq:fatorh}
+\log \hat h_u = \log h_u + e_u, \quad e_u \sim \mathcal{N}(0, \psi_u), \qquad
+\log h_u = \mathbf{w}_u^\top \bm{\lambda} + \nu_u, \quad \nu_u \sim \mathcal{N}(0, \sigma_\nu^2),
+\end{equation}
+\pt{%
+em que $\mathbf{w}_u$ reúne características da unidade, como as funções vendidas e a participação das horas extras e do 2º e do 3º turnos. Como na Equação~\eqref{eq:encolhimento}, a unidade com razão estável fica perto da própria razão, a unidade com razão ruidosa se aproxima da regressão, e uma unidade nova, sem histórico de horas, recebe a estimativa da regressão, com a faixa correspondente, que se soma à faixa do salário na taxa. A validação deixa cada unidade de fora, como na Seção~\ref{sec:validacao}, e compara a estimativa com o valor fixo usado hoje.
+}
+\en{\semEN}
+
+\subsection{\tr{Validação}{Validation}}
+\label{sec:validacao}
+
+\pt{%
+A validação terá duas frentes, ambas fora da amostra. Com dados públicos, cada área metropolitana será deixada de fora por vez, e seu salário publicado será previsto pelos degraus M0 a M4 a partir das demais áreas e das covariáveis. Para imitar uma área sem histórico, a área deixada de fora perde também a própria estimativa direta. Como há centenas de áreas e várias edições, essa frente tem poder estatístico e não depende da empresa. Com dados internos, cada unidade será deixada de fora, e seu salário pago, sua taxa faturada e seu fator de horas serão previstos. As métricas são o erro absoluto médio, em dólares por hora e em porcentagem; a cobertura dos intervalos de 50\% e de 90\%; e o escore de intervalo.
 }
 \en{\semEN}
 
@@ -414,7 +455,7 @@ em que $\pi(\cdot)$ é a probabilidade de ganho da Equação~\eqref{eq:ganho}, $
 \subsection{\tr{Artefato e governança}{Artifact and governance}}
 
 \pt{%
-O produto aplicado será um protótipo de calculadora. A pessoa informa o ZIP3, a função e o turno e recebe o salário estimado e a taxa recomendada, cada um com faixa de incerteza, e os componentes da cadeia da Figura~\ref{fig:cadeia}: as fontes usadas, com a edição e a data de cada uma, o peso efetivo de cada fonte, os encargos, o fator de horas e a margem. O uso segue três regras de governança:
+O produto aplicado será um protótipo web de calculadora, construído com uma biblioteca de aplicações de dados em Python, como o Streamlit, que consultará só tabelas agregadas, sem acesso a registros individuais de salário ou de faturamento. A pessoa informa o ZIP3, a função e o turno e recebe o salário estimado e a taxa recomendada, cada um com faixa de incerteza, e os componentes da cadeia da Figura~\ref{fig:cadeia}: as fontes usadas, com a edição e a data de cada uma, o peso efetivo de cada fonte, os encargos, o fator de horas estimado e a margem. O uso segue três regras de governança:
 }
 \en{\semEN}
 \begin{enumerate}[label=\alph*)]
@@ -437,7 +478,7 @@ Os ajustes registrados e as propostas ganhas e perdidas voltam como dados para r
 \label{sec:etica}
 
 \pt{%
-Salário pago e taxa cobrada são informação comercial sensível, e o salário de uma pessoa é dado pessoal. O uso dos dados internos será formalizado com a empresa antes do início, com estas regras: nenhum dado que identifique pessoas; empresa, clientes e unidades substituídos por códigos; análise dentro do ambiente de dados da empresa; e divulgação só de resultados agregados ou relativos, com número mínimo de unidades por grupo e sem valores individuais de pagamento. Embora os dados venham de operações nos Estados Unidos, a pesquisa seguirá os princípios de finalidade, necessidade e segurança da Lei Geral de Proteção de Dados Pessoais (LGPD), além das regras de privacidade aplicáveis no país de origem dos dados.
+Salário pago e taxa cobrada são informação comercial sensível, e o salário de uma pessoa é dado pessoal. O uso dos dados internos será formalizado com a empresa antes do início, com estas regras: nenhum dado que identifique pessoas; empresa, clientes e unidades substituídos por códigos; análise dentro do ambiente de dados da empresa; salário usado só agregado por unidade e função, com número mínimo de pessoas por célula; e divulgação só de resultados agregados ou relativos, com número mínimo de unidades por grupo e sem valores individuais de pagamento. Embora os dados venham de operações nos Estados Unidos, a pesquisa seguirá os princípios de finalidade, necessidade e segurança da Lei Geral de Proteção de Dados Pessoais (LGPD), além das regras de privacidade aplicáveis no país de origem dos dados.
 }
 \en{\semEN}
 
@@ -454,7 +495,7 @@ Há também um cuidado de concorrência. Nos Estados Unidos, as autoridades anti
 \subsection{\tr{Técnicas de matemática, estatística e computação}{Mathematical, statistical and computing techniques}}
 
 \pt{%
-Em estatística, o projeto usa estimação em pequenas áreas, modelos hierárquicos bayesianos, encolhimento, regressão logística, predição conformal, validação cruzada por grupos, \textit{bootstrap} em blocos, testes de equivalência, regras de pontuação e estudos de simulação. Em matemática, usa mudança de suporte com pesos de área, propagação de incerteza por simulação de Monte Carlo e otimização da margem esperada. Em computação, usa ingestão de dados públicos por interfaces de programação (API), consultas em SQL num ambiente de dados em nuvem, Python e R, a linguagem Stan para os modelos bayesianos e controle de versão, com código reprodutível e aberto na parte que usa dados públicos.
+Em estatística, o projeto usa estimação em pequenas áreas, modelos hierárquicos bayesianos, encolhimento, regressão logística, predição conformal, validação cruzada por grupos, \textit{bootstrap} em blocos, testes de equivalência, regras de pontuação e estudos de simulação. Em matemática, usa mudança de suporte com pesos de área, propagação de incerteza por simulação de Monte Carlo e otimização da margem esperada. Em computação, usa ingestão de dados públicos por interfaces de programação (API), consultas em SQL num ambiente de dados em nuvem, Python e R, a linguagem Stan para os modelos bayesianos, um protótipo web sobre tabelas agregadas e controle de versão, com código reprodutível e aberto na parte que usa dados públicos.
 }
 \en{\semEN}
 
@@ -481,6 +522,12 @@ Os principais riscos são de dados e de método, e cada um tem uma mitigação p
 \addlinespace
 \tr{Acesso aos dados internos atrasa ou não sai}{Access to internal data is delayed or denied} & \tr{camada interna e H3 inviáveis}{internal layer and H3 infeasible} & \tr{plano alternativo só com dados públicos (abaixo); pedido formal de uso no primeiro semestre}{public-data-only fallback plan (below); formal data request in the first semester} \\
 \addlinespace
+\tr{Localização das unidades}{Site locations} & \tr{o endereço de faturamento às vezes é um escritório, e não o local da operação; a unidade cai no ZIP3 errado}{the billing address is sometimes an office, not where the work happens; the site falls in the wrong ZIP3} & \tr{revisão da localização de cada unidade antes do uso, com uma tabela de unidade para mercado como apoio; unidade não revisada fica fora}{review of each site's location before use, supported by a site-to-market table; unreviewed sites are left out} \\
+\addlinespace
+\tr{Cobertura parcial da ligação entre folha e clientes faturados}{Partial linkage between payroll and billed clients} & \tr{na ordem de metade das horas da folha ligada a um cliente faturado; fator de horas subestimado onde a ligação é incompleta}{on the order of half of payroll hours linked to a billed client; hours factor underestimated where the link is incomplete} & \tr{uso das unidades com ligação completa; análise de sensibilidade à cobertura; revisão da ligação com a operação}{use of fully linked sites; sensitivity analysis to coverage; review of the linkage with operations} \\
+\addlinespace
+\tr{Histórico de propostas sem atualização}{Proposal history no longer updated} & \tr{sem propostas recentes, a curva de ganho e o custo do erro ficam sem dados}{without recent proposals, the win curve and the cost of error lack data} & \tr{H3 condicionada à volta da atualização; senão, plano alternativo (abaixo)}{H3 conditional on updates resuming; otherwise, fallback plan (below)} \\
+\addlinespace
 \tr{Mudança de suporte geográfico}{Change of geographic support} & \tr{erro da correspondência somado ao erro do modelo}{correspondence error added to model error} & \tr{propagação da variância; pesos alternativos; análise de sensibilidade}{variance propagation; alternative weights; sensitivity analysis} \\
 \addlinespace
 \tr{Viés de seleção nas propostas que viraram contrato}{Selection bias in proposals that became contracts} & \tr{salário real observado só onde a empresa ganhou; curva de ganho enviesada}{actual wage observed only where the company won; biased win curve} & \tr{características da proposta como controle; comparação com a validação pública; análise de sensibilidade}{proposal characteristics as controls; comparison with the public validation; sensitivity analysis} \\
@@ -498,7 +545,7 @@ Os principais riscos são de dados e de método, e cada um tem uma mitigação p
 \end{quadro}
 
 \pt{%
-\textbf{Plano alternativo.} Se os dados internos não estiverem disponíveis, a dissertação seguirá só com dados públicos: H1 e H2 serão testadas inteiramente na validação com áreas metropolitanas deixadas de fora; a camada interna será demonstrada com dados simulados de parâmetros conhecidos; a simulação do custo do erro usará parâmetros fictícios; e H3 ficará como trabalho futuro. O resultado continua sendo uma contribuição completa: uma comparação de métodos de combinação de fontes para estimar salários em áreas pequenas, com validação temporal e calibração.
+\textbf{Plano alternativo.} Se os dados internos não estiverem disponíveis, a dissertação seguirá só com dados públicos: H1 e H2 serão testadas inteiramente na validação com áreas metropolitanas deixadas de fora; a camada interna será demonstrada com dados simulados de parâmetros conhecidos; o fator de horas continuará como parâmetro da gestão; a simulação do custo do erro usará parâmetros fictícios; e H3 ficará como trabalho futuro. A parte de H3 segue esse plano também quando as demais fontes internas estiverem disponíveis, mas o histórico de propostas não voltar a ser atualizado. O resultado continua sendo uma contribuição completa: uma comparação de métodos de combinação de fontes para estimar salários em áreas pequenas, com validação temporal e calibração.
 }
 \en{\semEN}
 
@@ -507,7 +554,7 @@ Os principais riscos são de dados e de método, e cada um tem uma mitigação p
 \label{sec:resultados}
 
 \pt{%
-Espera-se obter: uma base reprodutível de salários e covariáveis por área pequena, com o histórico das edições de cada fonte; a resposta à pergunta de pesquisa, em qualquer sentido, com a comparação dos cinco degraus da escada em erro, cobertura e custo do erro de preço; uma regra de margem que leva em conta a incerteza sobre o mercado e sobre a chance de ganho; o protótipo da calculadora, com as regras de governança; código aberto sobre dados públicos; e dois artigos, o primeiro com a comparação de métodos só com dados públicos (H1 e H2) e o segundo com a aplicação à decisão de preço, com dados anonimizados e resultados relativos (H3).
+Espera-se obter: uma base reprodutível de salários e covariáveis por área pequena, com o histórico das edições de cada fonte; a resposta à pergunta de pesquisa, em qualquer sentido, com a comparação dos cinco degraus da escada em erro, cobertura e custo do erro de preço; uma regra de margem que leva em conta a incerteza sobre o mercado e sobre a chance de ganho; o protótipo da calculadora, com as regras de governança; código aberto sobre dados públicos; e dois artigos, o primeiro com a comparação de métodos só com dados públicos (H1 e H2) e o segundo com a aplicação à decisão de preço, com dados anonimizados e resultados relativos (H3), se o histórico de propostas voltar a ser atualizado.
 }
 \en{\semEN}
 
@@ -530,13 +577,13 @@ O prazo máximo do programa é de 36 meses, sem exame de qualificação, mas o p
 \toprule
 \tr{Semestre}{Semester} & \tr{Atividades}{Activities} & \tr{Entregáveis}{Deliverables} & \tr{Risco e mitigação}{Risk and mitigation} \\
 \midrule
-\tr{S1 (meses 1 a 6)}{S1 (months 1 to 6)} & \tr{disciplinas; proficiência em inglês; revisão bibliográfica; pedido formal de uso dos dados; ingestão das fontes públicas com edições e datas; correspondência geográfica}{coursework; English proficiency; literature review; formal data use request; ingestion of public sources with editions and dates; geographic correspondence} & \tr{base pública versionada; plano de análise com os limiares de H1 a H3}{versioned public dataset; analysis plan with the H1 to H3 thresholds} & \tr{atraso no acordo de dados: o trabalho com dados públicos não depende dele}{delay in the data agreement: the public-data work does not depend on it} \\
+\tr{S1 (meses 1 a 6)}{S1 (months 1 to 6)} & \tr{disciplinas; proficiência em inglês; revisão bibliográfica; pedido formal de uso dos dados; ingestão das fontes públicas com edições e datas; correspondência geográfica; revisão da localização das unidades}{coursework; English proficiency; literature review; formal data use request; ingestion of public sources with editions and dates; geographic correspondence; review of site locations} & \tr{base pública versionada; plano de análise com os limiares de H1 a H3}{versioned public dataset; analysis plan with the H1 to H3 thresholds} & \tr{atraso no acordo de dados: o trabalho com dados públicos não depende dele}{delay in the data agreement: the public-data work does not depend on it} \\
 \addlinespace
 \tr{S2 (meses 7 a 12)}{S2 (months 7 to 12)} & \tr{disciplinas; análise descritiva; estudo de simulação; degraus M0 a M2 com validação pública}{coursework; descriptive analysis; simulation study; steps M0 to M2 with public validation} & \tr{relatório descritivo; estudo de simulação; primeira comparação de H1 com dados públicos}{descriptive report; simulation study; first H1 comparison on public data} & \tr{M2 não supera M1: resultado válido pela regra de parcimônia; segue para a calibração}{M2 does not beat M1: a valid result under the parsimony rule; move on to calibration} \\
 \addlinespace
-\tr{S3 (meses 13 a 18)}{S3 (months 13 to 18)} & \tr{disciplinas finais; M3 com camada interna; intervalos conformais; H1 e H2 completas}{final coursework; M3 with internal layer; conformal intervals; H1 and H2 complete} & \tr{comparação completa M0 a M4; artigo 1 submetido}{full M0 to M4 comparison; paper 1 submitted} & \tr{poucos dados internos: H2 apoiada na validação pública e em distribuições \textit{a priori} informativas}{scarce internal data: H2 based on the public validation and informative priors} \\
+\tr{S3 (meses 13 a 18)}{S3 (months 13 to 18)} & \tr{disciplinas finais; M3 com camada interna; fator de horas por unidade; intervalos conformais; H1 e H2 completas}{final coursework; M3 with internal layer; hours factor by site; conformal intervals; H1 and H2 complete} & \tr{comparação completa M0 a M4; artigo 1 submetido}{full M0 to M4 comparison; paper 1 submitted} & \tr{poucos dados internos: H2 apoiada na validação pública e em distribuições \textit{a priori} informativas}{scarce internal data: H2 based on the public validation and informative priors} \\
 \addlinespace
-\tr{S4 (meses 19 a 24)}{S4 (months 19 to 24)} & \tr{probabilidade de ganho e custo do erro (H3); protótipo da calculadora; redação; depósito e defesa}{win probability and cost of error (H3); calculator prototype; writing; submission and defense} & \tr{protótipo com regras de governança; artigo 2; dissertação}{prototype with governance rules; paper 2; dissertation} & \tr{histórico de propostas sem dados novos: H3 exploratória; atraso geral: até 12 meses de folga dentro do prazo de 36}{proposal history without new data: H3 exploratory; general delay: up to 12 months of slack within the 36-month limit} \\
+\tr{S4 (meses 19 a 24)}{S4 (months 19 to 24)} & \tr{probabilidade de ganho e custo do erro (H3); protótipo da calculadora; redação; depósito e defesa}{win probability and cost of error (H3); calculator prototype; writing; submission and defense} & \tr{protótipo com regras de governança; artigo 2; dissertação}{prototype with governance rules; paper 2; dissertation} & \tr{histórico de propostas ainda sem atualização: H3 como trabalho futuro (plano alternativo); atraso geral: até 12 meses de folga dentro do prazo de 36}{proposal history still not updated: H3 as future work (fallback plan); general delay: up to 12 months of slack within the 36-month limit} \\
 \bottomrule
 \end{tabularx}
 \fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
