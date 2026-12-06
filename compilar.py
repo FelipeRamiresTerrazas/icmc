@@ -6,14 +6,15 @@ A lingua e o modo de cor saem do nome do PDF (-jobname), como define estilo/icmc
     <base>_PB.pdf     portugues, preto e branco
     <base>_EN_PB.pdf  ingles, preto e branco
 Os PDFs (e os auxiliares do LaTeX) saem em <projeto>/<doc>/output/.
-Cada projeto (risco-patio/, rateiq/) tem seus documentos; o estilo e o .bib ficam na raiz.
+Cada projeto (risco-patio/, rateiq/, staffing/) tem seus documentos; o estilo e o .bib ficam na raiz.
 As figuras acompanham sozinhas, via \\arqfig{nome} (arquivos nome[_en][_pb].pdf).
 
 Uso (na raiz do repo):
-    python compilar.py                          # tudo: 4 documentos x 2 linguas x 2 modos
+    python compilar.py                          # tudo: 5 documentos x 2 linguas x 2 modos
     python compilar.py preprojeto               # so o pre-projeto, 4 versoes
     python compilar.py admissao                 # so o projeto curto da inscricao, 4 versoes
     python compilar.py rateiq                   # projeto da inscricao da ideia 2 (rateiq/), 4 versoes
+    python compilar.py staffing                 # proposta curta da ideia 3 (staffing/), 4 versoes
     python compilar.py dissertacao --modo pb    # dissertacao em P&B, PT e EN
     python compilar.py preprojeto --lingua pt --modo cor
 """
@@ -35,6 +36,8 @@ DOCS = {
     "dissertacao": ("risco-patio/dissertacao", "main.tex", "Dissertacao_MECAI_Felipe_Terrazas"),
     # Projeto 2, RateIQ (rateiq/)
     "rateiq": ("rateiq/preprojeto", "admissao.tex", "Projeto_Precificacao_MECAI_Felipe_Terrazas"),  # projeto da inscricao, versao completa (sem limite de paginas)
+    # Projeto 3, escala de motoristas (staffing/)
+    "staffing": ("staffing/proposta", "proposta.tex", "Proposta_Escala_MECAI_Felipe_Terrazas"),  # proposta curta para conversa (no maximo 2 paginas)
 }
 
 

@@ -4,10 +4,11 @@
 
 ## Projetos
 
-O repositório guarda duas ideias de tese, cada uma na sua pasta:
+O repositório guarda três ideias de tese, cada uma na sua pasta:
 
 - `risco-patio/`: **projeto 1**, risco de acidentes em operações de pátio. É a ideia do pré-projeto, do projeto curto da inscrição e do rascunho da dissertação. As seções "Pré-projeto e dissertação" e "Dados e segurança" abaixo se referem a ele.
 - `rateiq/`: **projeto 2**, RateIQ (recomendação de salário e taxa de motoristas por região). Ideia candidata desde 2026-11-23, com notas e um projeto da inscrição em versão completa (`rateiq/preprojeto/admissao.tex`). Base: epics DA-489, DA-490 e DA-491 do Jira da empresa (somente leitura). Ver seção "RateIQ".
+- `staffing/`: **projeto 3**, dimensionamento e escala de motoristas com demanda incerta (programação inteira estocástica, linha de Pesquisa Operacional). Ideia candidata desde 2026-12-06, só com uma proposta curta para conversa (`staffing/proposta/proposta.tex`, até 2 páginas por versão) e notas. Ver seção "Staffing".
 
 Compartilhado na raiz: `estilo/`, `referencias.bib`, `referencias/`, `programa/`, `compilar.py`, `requirements.txt` (um `.venv` na raiz) e as notas gerais em `notas/`. Cada projeto tem `notas/`, e, quando precisar, `preprojeto/`, `analise/`, `dados/` e `resultados/` (os dois últimos fora do git). Os caminhos nas seções de cada projeto são relativos à pasta do projeto.
 
@@ -56,7 +57,7 @@ Regras do MECAI resumidas em `programa/README.md` (36 meses, sem qualificação,
 - Estrutura da dissertação em três níveis: cap. 4 descritivo, cap. 7 preditivo, cap. 8 prescritivo. O cap. 4 e a subseção "Descrição preliminar" do pré-projeto (Seção 4) usam figuras e números gerados por `analise/real/descritiva.py` e `r/descritiva.R` (`fig_desc_*`, `tabelas/tab_descritiva.tex`, `tabelas/num_descritiva*.tex`). O texto cita os números só pelas macros (`\descZeros` etc.), nunca digitados; o pré-projeto lê as mesmas macros. Se os scripts rodarem de novo, recompilar os dois documentos e reler os parágrafos, porque a interpretação pode mudar. Figuras e números desses scripts não mostram volumes absolutos da operação (só valores relativos, proporções ou ordens de grandeza).
 - Python e R: Python para extração, preparação, bootstrap, previsão e figuras; R para modelos mistos (glmmTMB, DHARMa), num projeto renv em `r/` (Rscript em `C:/Users/Usuario/AppData/Local/Programs/R/R-4.6.1/bin/Rscript.exe`, rodar dentro de `risco-patio/r/`). Python roda da raiz com `.venv/Scripts/python risco-patio/analise/...`; os scripts acham `dados/`, `resultados/` e `dissertacao/` relativos a `risco-patio/`.
 - Figuras: matplotlib (ou ggplot2 no R), PDF, fonte serifada, largura 6,3 polegadas, rótulos em português com vírgula decimal. Todo script de figura gera quatro variantes, `nome.pdf`, `nome_en.pdf`, `nome_pb.pdf` e `nome_en_pb.pdf`, com a paleta de `analise/estilo_fig.py` / `r/estilo_fig.R` (cores por papel; nunca cor fixa no script). No LaTeX, sempre `\includegraphics{\arqfig{nome}}`; legenda que cita cor usa `\corpb{colorido}{P&B}`. Marcadores, tracejados e hachuras iguais nos dois modos, para a figura funcionar impressa em P&B.
-- Compilar com `python compilar.py` (dezesseis PDFs: pré-projeto, projeto curto e dissertação do projeto 1 e projeto da inscrição do RateIQ, em quatro versões cada) ou um subconjunto (`python compilar.py preprojeto --modo cor`).
+- Compilar com `python compilar.py` (vinte PDFs: pré-projeto, projeto curto e dissertação do projeto 1, projeto da inscrição do RateIQ e proposta curta do staffing, em quatro versões cada) ou um subconjunto (`python compilar.py preprojeto --modo cor`).
 
 ## RateIQ (projeto 2, caminhos relativos a `rateiq/`)
 
@@ -65,6 +66,13 @@ Regras do MECAI resumidas em `programa/README.md` (36 meses, sem qualificação,
 - Salário pago e taxa cobrada são informação comercial sensível: nunca no git, nem agregados por cliente ou site. A autorização de 2026-11-15 foi para o projeto 1; até o Felipe confirmar que cobre o RateIQ, não extrair dados internos de pagamento, faturamento ou CRM para esta pasta.
 - Dados públicos (BLS, BEA, Census, HUD) podem ser baixados para `rateiq/dados/publicos/` (fora do git) por script em `rateiq/analise/`.
 - `preprojeto/admissao.tex`: projeto da inscrição em **versão completa** (decisão de 2026-11-26: sem limite de 5 páginas, porque o edital não limita e o projeto nota 10 da turma de 2026 tinha 20; meta de cerca de 12 a 18 páginas por versão, densas). Segue o roteiro do item 3.4.2 do edital e as 12 ações da tabela de `notas/03-licoes-projeto-nota-10.md`. Mesmas regras do projeto curto do projeto 1: só a ideia, no futuro, sem resultados, sem nomear a empresa nem o produto interno (o nome RateIQ não aparece no texto). Conteúdo textual em grade vai em `quadro` (ambiente definido no próprio `.tex`), com título em cima e `\fonte{}` embaixo. A Figura 1 e os números do exemplo fictício saem de `analise/fig_cadeia.py` (`preprojeto/figuras/` e `preprojeto/tabelas/num_exemplo.tex`); não digitar esses números. Compila com `python compilar.py rateiq` (PDF `Projeto_Precificacao_MECAI_Felipe_Terrazas`). O projeto curto do projeto 1 (`risco-patio/preprojeto/admissao.tex`) continua com 5 páginas.
+
+## Staffing (projeto 3, caminhos relativos a `staffing/`)
+
+- Ideia candidata, para conversa com a linha de Pesquisa Operacional em janeiro de 2027; o pré-projeto continua sendo o do projeto 1. Nada do staffing entra em `risco-patio/` sem o Felipe pedir.
+- `proposta/proposta.tex`: proposta curta, **no máximo 2 páginas por versão** incluindo referências, em fonte de 11 pt, espaço simples e margens de 2 cm (não é pré-projeto). Tudo no futuro, sem resultados; não nomeia a empresa, clientes, unidades, sistemas nem tabelas, e não dá custos, salários, valor de hora extra nem número de motoristas (custos só como parâmetros simbólicos). Plano de 24 meses (4 semestres), dentro do prazo máximo de 36. Compila com `python compilar.py staffing` (PDF `Proposta_Escala_MECAI_Felipe_Terrazas`); depois de mudar o texto, conferir que as quatro versões continuam com 2 páginas.
+- `notas/01-origem-e-escopo.md` é a descrição pública do problema; as fontes internas da ideia são `risco-patio/notas/10` (seções 2 e 4, opção A) e `notas/02` (Ideia 5), que não podem ser copiadas para cá com nomes ou números.
+- Escalas e horas pagas vêm da folha de pagamento: só agregadas por unidade e turno. A autorização de 2026-11-15 foi para o projeto 1; até o Felipe confirmar que cobre este tema, não extrair dados internos para esta pasta.
 
 ## Git
 
@@ -79,6 +87,7 @@ Commits e push só quando o Felipe pedir. A `main` reúne tudo e deve sempre com
 | `notas` | `notas/`, `risco-patio/notas/` (menos a 09) e `programa/` |
 | `referencias` | `referencias.bib`, `referencias/` |
 | `rateiq` | `rateiq/` (todo o projeto 2, enquanto for pequeno) |
+| `staffing` | `staffing/` (todo o projeto 3, enquanto for pequeno) |
 | `infra` | `README.md`, `CLAUDE.md`, `.gitignore`, `.vscode/`, `estilo/`, `compilar.py`, `risco-patio/README.md` |
 
 - Antes de começar numa branch: `git switch <area>` e `git merge main`, para ter o resto do repositório atualizado.

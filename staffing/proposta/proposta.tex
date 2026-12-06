@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{estilo/icmc}
+\addbibresource{../../referencias.bib}
+
+% Proposta curta (no maximo 2 paginas por versao) da ideia 3: dimensionamento e
+% escala de motoristas com demanda incerta. Texto para conversa com a linha de
+% Pesquisa Operacional do MECAI; nao e pre-projeto. Apresenta a IDEIA, no futuro,
+% sem resultados. Nao nomeia a empresa, clientes, unidades nem sistemas, e nao da
+% custos, salarios nem numero de motoristas (volumes so em ordem de grandeza).
+%
+% Compilar na raiz: python compilar.py staffing   (ou --lingua pt --modo cor)
+% A mao, dentro desta pasta:
+%   TEXINPUTS=".;../../;" latexmk -pdf -outdir=output -jobname=Proposta_Escala_MECAI_Felipe_Terrazas proposta.tex
+% Acrescente _EN, _PB ou _EN_PB ao jobname para as outras versoes.
+
+\newcommand{\titulo}{\tr%
+  {Dimensionamento e escala de motoristas em operações de pátio com demanda incerta: programação inteira estocástica com decisões em múltiplos prazos}%
+  {Driver staffing and scheduling in yard operations under uncertain demand: stochastic integer programming with decisions on multiple horizons}}
+
+\hypersetup{pdftitle={\titulo}}
+% Para caber em 2 paginas: fonte de 11 pt, espaco simples, margens menores e titulos
+% proximos do texto (texto para conversa; o edital e a ABNT valem para o pre-projeto)
+\geometry{top=2cm,left=2cm,bottom=2cm,right=2cm}
+\setstretch{1.0}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{4pt}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\section}{\bfseries\color{destaque}\normalsize\MakeUppercase}{\thesection}{6pt}{}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+% Referencias: sem o nome da serie dos livros e com 0,15 linha entre elas, em vez da
+% linha inteira da NBR 6023:2018 que o biblatex-abnt impoe (so neste documento, para caber)
+\AtEveryBibitem{\clearfield{series}}
+\appto{\bibsetup}{\setlength{\bibitemsep}{0.15\baselineskip}}
+
+% Quadro (ABNT: conteudo textual em grade, com bordas), titulo em cima e fonte embaixo
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=loq,placement=htbp,name=\tr{Quadro}{Box}]{quadro}
+\newcommand{\fonte}[1]{\par\smallskip{\footnotesize #1\par}}
+\newcommand{\marca}{$\bullet$}
+
+\begin{document}
+
+\begin{center}
+\singlespacing
+{\small\bfseries \tr{UNIVERSIDADE DE SÃO PAULO}{UNIVERSITY OF SÃO PAULO}\\
+\tr{INSTITUTO DE CIÊNCIAS MATEMÁTICAS E DE COMPUTAÇÃO}{INSTITUTE OF MATHEMATICAL AND COMPUTER SCIENCES}\par}
+\vspace{1pt}
+{\small \tr%
+  {Mestrado Profissional em Matemática, Estatística e Computação Aplicadas à Indústria (MECAI)}%
+  {Professional Master's Program in Mathematics, Statistics and Computing Applied to Industry (MECAI)}\par}
+\vspace{6pt}
+{\large\bfseries\color{destaque}\titulo\par}
+\vspace{4pt}
+{\normalsize Felipe Ramires Terrazas\par}
+{\small \tr{Proposta de pesquisa, versão para conversa}{Research proposal, discussion draft}
+  \enspace·\enspace \tr{Linha de pesquisa: Pesquisa Operacional}{Research line: Operations Research}\par}
+\end{center}
+
+\section{\tr{Problema e motivação}{Problem and motivation}}
+
+\pt{%
+Operações de pátio logístico movimentam carretas com motoristas de caminhões de manobra, em dezenas de unidades e, em geral, em três turnos de 8 horas. A demanda de cada unidade, dia e turno, medida em movimentos, é incerta, mas pode ser prevista com intervalos. As decisões de equipe têm prazos diferentes: contratar leva semanas; a escala-padrão por dia da semana e turno é fixada a cada semana; e, perto do dia, é possível remanejar motoristas entre turnos, pedir horas extras limitadas ou chamar sobreaviso ou temporários, cada ação com custo, limite e prazo mínimo próprios. Na prática do setor, costuma-se usar uma regra do tipo
+}
+\en{%
+Logistics yard operations move trailers with yard truck drivers, at dozens of sites and usually in three 8-hour shifts. The demand of each site, day and shift, measured in moves, is uncertain but can be forecast with intervals. Staffing decisions have different lead times: hiring takes weeks; the standard schedule by weekday and shift is set every week; and, close to the day, drivers can be moved between shifts, limited overtime can be requested, or on-call or temporary drivers can be called in, each action with its own cost, limit and minimum lead time. In industry practice, a rule of this form is common
+}
+\begin{equation}
+\label{eq:regra}
+n_{u\tau s} = \max\Bigl\{ m_s,\ \Bigl\lceil \frac{\hat D_{u\tau s}\,(1+\delta)}{\pi_{us}\,H} \Bigr\rceil \Bigr\},
+\end{equation}
+\pt{%
+em que $\hat D_{u\tau s}$ é a previsão pontual de movimentos da unidade $u$ no dia $\tau$ e turno $s$, $\delta$ uma folga fixa, $\pi_{us}$ a produtividade (movimentos por hora paga), $H$ a duração do turno e $m_s$ o mínimo por turno; as ações de curto prazo seguem o custo, e a escala muda quando um turno fica curto em duas de três semanas. A folga não depende da incerteza da previsão nem do custo de faltar e de sobrar motorista, e cada prazo é decidido em separado. A pergunta é quanto se ganha com uma decisão ótima sob incerteza. Escala de pessoal é tema clássico da pesquisa operacional \parencite{ernst2004,vandenbergh2013}, inclusive com demanda variável no tempo \parencite{defraeye2016}; o autor trabalha no setor, o que permitirá usar dados reais.
+}
+\en{%
+where $\hat D_{u\tau s}$ is the point forecast of moves at site $u$ on day $\tau$ and shift $s$, $\delta$ a fixed buffer, $\pi_{us}$ the productivity (moves per paid hour), $H$ the shift length and $m_s$ the minimum per shift; short-term actions follow cost, and the schedule changes when a shift is short in two of three weeks. The buffer ignores both the forecast uncertainty and the relative cost of too few and too many drivers, and each horizon is decided separately. The question is how much is gained by replacing this rule with an optimal decision under uncertainty. Staff scheduling is a classic operations research topic \parencite{ernst2004,vandenbergh2013}, including time-varying demand \parencite{defraeye2016}; the author works in this industry, which will allow the use of real data.
+}
+
+\section{\tr{Formulação proposta}{Proposed formulation}}
+
+\pt{%
+Propõe-se um programa inteiro estocástico de dois estágios \parencite{birge2011}, depois estendido a multiestágio em horizonte rolante. No primeiro estágio, antes da demanda, decidem-se a escala-padrão inteira $x_{uds}$, por unidade, dia da semana $d$ e turno, e as contratações $h_u$:
+}
+\en{%
+A two-stage stochastic integer program is proposed \parencite{birge2011}, later extended to a multistage rolling horizon. In the first stage, before demand is known, the integer standard schedule $x_{uds}$, by site, weekday $d$ and shift, and the hires $h_u$ are decided:
+}
+\begin{equation}
+\label{eq:estagio1}
+\min_{x,h}\ \sum_u c^{\mathrm h} h_u + \sum_{u,d,s} c^{\mathrm x} x_{uds} + \mathbb{E}_\xi\bigl[Q(x,h,\xi)\bigr]
+\ \ \text{\tr{s.a.}{s.t.}}\ \
+m_s \le x_{uds} \le K_u,\ \sum_{d,s} x_{uds} \le \ell\,(n_u + h_u),\ x,h \in \mathbb{Z}_+,
+\end{equation}
+\pt{%
+em que $K_u$ é o número de tratores, $n_u$ a equipe atual e $\ell$ o número de turnos por motorista na semana. No segundo estágio, em cada cenário $\xi$ de demanda $D$ e produtividade $\pi$, decidem-se o remanejamento entre turnos ($r^+$, $r^-$), as horas extras $o$, com teto $\bar o$ por motorista, o sobreaviso ou temporários $a$ e os movimentos não atendidos $z$, com penalidade (índices $u\tau s$ omitidos):
+}
+\en{%
+where $K_u$ is the number of tractors, $n_u$ the current team and $\ell$ the number of shifts per driver per week. In the second stage, in each scenario $\xi$ of demand $D$ and productivity $\pi$, the reassignments between shifts ($r^+$, $r^-$), the overtime $o$, capped at $\bar o$ per driver, the on-call or temporary drivers $a$ and the unmet moves $z$, with a penalty, are decided (indices $u\tau s$ omitted):
+}
+\begin{equation}
+\label{eq:estagio2}
+\begin{gathered}
+Q(x,h,\xi) = \min \sum_{u,\tau,s} \bigl( c^{\mathrm r} r^+ + c^{\mathrm o} o + c^{\mathrm a} a + c^{\mathrm z} z \bigr)
+\ \ \text{\tr{s.a.}{s.t.}}\ \
+\pi(\xi)\bigl[ H\,(y + a) + o \bigr] + z \ge D(\xi), \\
+y = x_{u d(\tau) s} + r^+ - r^-,\ \
+o \le \bar o\, y,\ \
+\textstyle\sum_s r^+ = \sum_s r^-,\ \
+r^- \le x_{u d(\tau) s},\ \
+r, a \in \mathbb{Z}_+,\ \ o, z \ge 0,
+\end{gathered}
+\end{equation}
+\pt{%
+Os cenários sairão de uma previsão probabilística dos movimentos, em quantis ou trajetórias \parencite{hyndman2021}. A formulação será comparada com a regra \eqref{eq:regra}, com o problema do jornaleiro por turno, que escolhe o quantil $c^{\mathrm f}/(c^{\mathrm f}+c^{\mathrm s})$ da demanda pelo custo de faltar ($c^{\mathrm f}$) e de sobrar ($c^{\mathrm s}$) motorista, e com uma versão robusta, de conjunto de incerteza com orçamento \parencite{bertsimas2004}. A estrutura lembra o dimensionamento de lotes capacitado: planejamento de capacidade multiperíodo com custos fixos de decisão (contratar, mudar a escala) e recurso limitado (horas extras); serão exploradas suas reformulações e desigualdades válidas \parencite{pochet2006}. Como extensão opcional, ligada ao risco de acidentes no pátio, a intensidade de trabalho (movimentos por motorista-hora acima do usual e horas extras em dias seguidos) poderá entrar como restrição ou custo, pela associação entre jornadas longas e lesões \parencite{dembe2005}.
+}
+\en{%
+Scenarios will come from a probabilistic forecast of moves, as quantiles or sample paths \parencite{hyndman2021}. The formulation will be compared with rule \eqref{eq:regra}, with a newsvendor problem per shift, which picks the $c^{\mathrm f}/(c^{\mathrm f}+c^{\mathrm s})$ quantile of demand from the cost of too few ($c^{\mathrm f}$) and too many ($c^{\mathrm s}$) drivers, and with a robust version using a budgeted uncertainty set \parencite{bertsimas2004}. The structure resembles capacitated lot sizing: multi-period capacity planning with fixed decision costs (hiring, changing the schedule) and a limited resource (overtime); its reformulations and valid inequalities will be explored \parencite{pochet2006}. As an optional extension, linked to accident risk in the yard, work intensity (moves per driver-hour above the site's usual level and overtime on consecutive days) may enter as a constraint or cost, given the association between long working hours and injuries \parencite{dembe2005}.
+}
+
+\section{\tr{Perguntas de pesquisa}{Research questions}}
+
+\pt{%
+A proposta busca responder a três perguntas:
+}
+\en{%
+The proposal seeks to answer three questions:
+}
+\begin{enumerate}[label=\alph*),nosep,leftmargin=*]
+  \item \tr%
+    {Qual o valor da solução estocástica (VSS) e o custo da robustez ante a regra com folga fixa?}%
+    {What are the value of the stochastic solution (VSS) and the price of robustness, relative to the fixed-buffer rule?}
+  \item \tr%
+    {Quanto a calibração da previsão muda o custo da decisão? A previsão será avaliada pela decisão que induz \parencite{elmachtoub2022}, e não só por erro percentual, ao lado de escores próprios, como a perda quantílica e o escore de probabilidade ranqueada contínuo (CRPS) \parencite{gneiting2007}.}%
+    {How much does forecast calibration change the cost of the decision? Forecasts will be evaluated by the decisions they induce \parencite{elmachtoub2022}, not only by percentage error, alongside proper scores such as the pinball loss and the continuous ranked probability score (CRPS) \parencite{gneiting2007}.}
+  \item \tr%
+    {Que método escala para dezenas de unidades no tempo de uma rotina diária: programação inteira mista por unidade, aproximação por média amostral, decomposição de Benders, \textit{progressive hedging} ou heurística?}%
+    {Which method scales to dozens of sites within a daily routine: mixed-integer programming per site, sample average approximation, Benders decomposition, progressive hedging or a heuristic?}
+\end{enumerate}
+
+\section{\tr{Dados e avaliação}{Data and evaluation}}
+
+\pt{%
+Serão usados alguns anos de movimentos por unidade, dia e turno e as horas pagas e escalas da folha, com previsões probabilísticas reprodutíveis. A avaliação será um \textit{backtest} de decisão em horizonte rolante: em cada data, planejar só com a previsão disponível e medir, com a demanda realizada, o custo total, os movimentos não atendidos, a parcela de horas extras e a estabilidade da escala, com análise de sensibilidade aos custos. Os dados, sujeitos à autorização da empresa, serão agregados por unidade e turno, sem dados pessoais.
+}
+\en{%
+The data will be a few years of moves by site, day and shift and the paid hours and schedules from payroll, with reproducible probabilistic forecasts. Evaluation will be a rolling-horizon decision backtest: at each date, plan only with the forecast then available and measure, against realized demand, the total cost, unmet moves, the share of overtime and schedule stability, with sensitivity analysis on costs. The data, subject to the company's authorization, will be aggregated by site and shift, with no personal data.
+}
+
+\section{\tr{Cronograma}{Timeline}}
+
+\pt{%
+O plano é concluir em 24 meses, dentro do prazo máximo de 36 (Quadro~\ref{qua:cronograma}).
+}
+\en{%
+The plan is to finish in 24 months, within the 36-month maximum (Box~\ref{qua:cronograma}).
+}
+
+\begin{quadro}[!h]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{3pt}
+\caption{\tr{Cronograma por semestre}{Timeline by semester}}
+\label{qua:cronograma}
+\small
+\singlespacing
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{4}{c|}}
+\hline
+\tr{Atividade}{Activity} & S1 & S2 & S3 & S4 \\
+\hline
+\tr{Disciplinas}{Coursework} & \marca & \marca & \marca & \\
+\hline
+\tr{Revisão bibliográfica, formulação, dados e previsão probabilística}{Literature review, formulation, data and probabilistic forecasting} & \marca & \marca & & \\
+\hline
+\tr{Implementação e métodos de solução}{Implementation and solution methods} & & \marca & \marca & \\
+\hline
+\tr{\textit{Backtest} e comparação com as alternativas}{Backtest and comparison with the alternatives} & & & \marca & \marca \\
+\hline
+\tr{Artigo e dissertação (S3 e S4), depósito e defesa (S4)}{Paper and dissertation (S3 and S4), submission and defense (S4)} & & & \marca & \marca \\
+\hline
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\begingroup
+\singlespacing
+\printbibliography[title={\tr{Referências}{References}}]
+\endgroup
+
+\end{document}

@@ -34,3 +34,4 @@ __pycache__/
 # PDFs dos documentos so em <projeto>/<doc>/output/ (latexmkrc); nunca soltos na pasta do documento
 /*/preprojeto/*.pdf
 /*/dissertacao/*.pdf
+/*/proposta/*.pdf
