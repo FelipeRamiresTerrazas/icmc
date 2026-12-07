@@ -68,7 +68,7 @@ Plano de 24 meses (4 semestres), dentro do prazo máximo de 36 meses do programa
 
 ## Referências (no `referencias.bib`, todas com CONFERIR)
 
-`ernst2004`, `vandenbergh2013`, `defraeye2016`, `birge2011`, `bertsimas2004`, `elmachtoub2022`, `pochet2006`, além de `hyndman2021`, `gneiting2007` e `dembe2005`, que já estavam no arquivo.
+Usadas na proposta curta depois da revisão de 2026-12-06 (`03-instrucoes-revisao-proposta.md`): `vandenbergh2013`, `kim2015`, `tadumadze2020`, `birge2011`, `bertsimas2004`, `pochet2006`, `elmachtoub2022`, `gneiting2007` e `agra2018`. Saíram da proposta para caber em 2 páginas, mas continuam no `.bib` e no projeto completo: `ernst2004` e `defraeye2016` (a revisão de Van den Bergh et al. cobre o mesmo papel), `hyndman2021` (a frase dos cenários ficou sem citação) e `dembe2005` (com a extensão opcional de segurança, que segue como H4 no projeto completo). As opcionais da revisão (`hu2025`, `kannan2025`, `tomazella2024`) não couberam e ficam em `02-candidatas.bib`.
 
 Acrescentadas em 2026-12-06 para o projeto da inscrição em versão completa (`preprojeto/admissao.tex`), com os dados bibliográficos conferidos no Crossref pelo DOI, mas sem leitura do texto integral: `kim2015` (escala de enfermagem como programa inteiro estocástico de dois estágios, o trabalho mais próximo), `shapiro2021` (multiestágio e não antecipação), `kleywegt2002` (aproximação por média amostral), `vanslyke1969` (método *L-shaped*), `rockafellar1991` (*progressive hedging*), `green2007` (demanda que varia no tempo), `bertsimas2020` (analítica prescritiva) e `ban2019` (jornaleiro com covariáveis).
 
