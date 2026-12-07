@@ -28,7 +28,8 @@ staffing/
     ├── 01-origem-e-escopo.md            problema, formulação, perguntas, dados e riscos, sem nomes nem números internos
     ├── 02-revisao-literatura.md         revisão de literatura para a proposta (com 02-candidatas.bib)
     ├── 03-instrucoes-revisao-proposta.md  tarefas de revisão da proposta curta
-    └── 04-licoes-aplicadas.md           as 12 ações do projeto nota 10 e onde ficaram no admissao.tex
+    ├── 04-licoes-aplicadas.md           as 12 ações do projeto nota 10 e onde ficaram no admissao.tex
+    └── 05-tomazella2024.md              nota de leitura da tese de Tomazella (2024, ICMC): SAA ajustável, valor da flexibilidade
 ```
 
 As figuras e os números do exemplo fictício (prazos, incertezas, custos relativos, motoristas pela regra e pelo jornaleiro) saem de `analise/fig_decisoes.py`, rodado da raiz com `.venv/Scripts/python staffing/analise/fig_decisoes.py`. O texto cita esses números só pelas macros (`\exRegra` etc.), nunca digitados. Se a ideia avançar, a pasta ganha `dados/` e `resultados/` (fora do git), como as outras.
