@@ -10,11 +10,12 @@ Cada projeto (risco-patio/, rateiq/, staffing/) tem seus documentos; o estilo e 
 As figuras acompanham sozinhas, via \\arqfig{nome} (arquivos nome[_en][_pb].pdf).
 
 Uso (na raiz do repo):
-    python compilar.py                          # tudo: 5 documentos x 2 linguas x 2 modos
+    python compilar.py                          # tudo: 6 documentos x 2 linguas x 2 modos
     python compilar.py preprojeto               # so o pre-projeto, 4 versoes
     python compilar.py admissao                 # so o projeto curto da inscricao, 4 versoes
     python compilar.py rateiq                   # projeto da inscricao da ideia 2 (rateiq/), 4 versoes
     python compilar.py staffing                 # proposta curta da ideia 3 (staffing/), 4 versoes
+    python compilar.py staffing-pre             # projeto da inscricao da ideia 3, versao completa, 4 versoes
     python compilar.py dissertacao --modo pb    # dissertacao em P&B, PT e EN
     python compilar.py preprojeto --lingua pt --modo cor
 """
@@ -38,6 +39,7 @@ DOCS = {
     "rateiq": ("rateiq/preprojeto", "admissao.tex", "Projeto_Precificacao_MECAI_Felipe_Terrazas"),  # projeto da inscricao, versao completa (sem limite de paginas)
     # Projeto 3, escala de motoristas (staffing/)
     "staffing": ("staffing/proposta", "proposta.tex", "Proposta_Escala_MECAI_Felipe_Terrazas"),  # proposta curta para conversa (no maximo 2 paginas)
+    "staffing-pre": ("staffing/preprojeto", "admissao.tex", "Projeto_Escala_MECAI_Felipe_Terrazas"),  # projeto da inscricao, versao completa
 }
 
 

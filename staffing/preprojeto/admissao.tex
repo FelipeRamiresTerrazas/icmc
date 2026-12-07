@@ -1,0 +1,820 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{estilo/icmc}
+\addbibresource{../../referencias.bib}
+
+% Projeto de pesquisa para a inscricao no processo seletivo do MECAI, ideia 3
+% (dimensionamento e escala de motoristas com demanda incerta). Versao completa,
+% no mesmo formato do projeto da ideia 2 (rateiq/preprojeto/admissao.tex). Segue o
+% roteiro do item 3.4.2 do edital. Apresenta a IDEIA, no futuro, sem resultados. Nao
+% nomeia a empresa, clientes, unidades, sistemas nem tabelas, e nao da custos,
+% salarios, valor de hora extra, numero de motoristas nem produtividade real.
+% A proposta curta de 2 paginas (staffing/proposta/proposta.tex) continua separada.
+%
+% Figuras 1 e 2 e numeros do exemplo (ficticio): staffing/analise/fig_decisoes.py
+% Compilar na raiz: python compilar.py staffing-pre   (ou --lingua pt --modo cor)
+% A mao, dentro desta pasta:
+%   TEXINPUTS=".;../../;" latexmk -pdf -outdir=output -jobname=Projeto_Escala_MECAI_Felipe_Terrazas admissao.tex
+% Acrescente _EN, _PB ou _EN_PB ao jobname para as outras versoes.
+
+\newcommand{\titulo}{\tr%
+  {Dimensionamento e escala de motoristas em operações de pátio com demanda incerta: programação inteira estocástica com decisões em múltiplos prazos}%
+  {Driver staffing and scheduling in yard operations under uncertain demand: stochastic integer programming with decisions on multiple horizons}}
+
+\hypersetup{pdftitle={\titulo}}
+\usepackage{placeins}  % \FloatBarrier: os quadros nao passam para depois das referencias
+\graphicspath{{figuras/}}
+\input{tabelas/num_exemplo}  % numeros do exemplo ficticio das Figuras 1 e 2
+
+% Quadro (ABNT: conteudo textual em grade), com titulo em cima e fonte embaixo
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=loq,placement=htbp,name=\tr{Quadro}{Box}]{quadro}
+\newcommand{\fonte}[1]{\par\smallskip{\footnotesize #1\par}}
+% Quadros altos podem dividir a pagina com texto, em vez de ficar sozinhos numa
+% pagina de flutuantes meio vazia
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+\begin{document}
+
+\begin{center}
+\singlespacing
+{\small\bfseries \tr{UNIVERSIDADE DE SÃO PAULO}{UNIVERSITY OF SÃO PAULO}\\
+\tr{INSTITUTO DE CIÊNCIAS MATEMÁTICAS E DE COMPUTAÇÃO}{INSTITUTE OF MATHEMATICAL AND COMPUTER SCIENCES}\par}
+\vspace{2pt}
+{\small \tr%
+  {Mestrado Profissional em Matemática, Estatística e Computação Aplicadas à Indústria (MECAI), ênfase em Ciência de Dados}%
+  {Professional Master's Program in Mathematics, Statistics and Computing Applied to Industry (MECAI), Data Science emphasis}\par}
+\vspace{10pt}
+{\large\bfseries\color{destaque}\titulo\par}
+\vspace{8pt}
+{\normalsize Felipe Ramires Terrazas\par}
+{\small \tr{Projeto de pesquisa para o processo seletivo}{Research proposal for the admission process}
+  \enspace·\enspace \tr{Linha de pesquisa: Pesquisa Operacional}{Research line: Operations Research}\par}
+\end{center}
+
+\section*{\tr{Resumo}{Abstract}}
+
+\pt{%
+Empresas que operam pátios logísticos decidem a equipe de motoristas em vários prazos: contratam com semanas de antecedência, fixam a cada semana uma escala-padrão por dia e turno e, perto do dia, remanejam motoristas entre turnos, pedem horas extras ou chamam sobreaviso e temporários, cada ação com custo, limite e prazo mínimo próprios. Na prática do setor, essas decisões costumam seguir uma regra que aplica uma folga fixa a uma previsão pontual da demanda, sem levar em conta a incerteza da previsão nem o custo relativo de faltar e de sobrar motorista, e decide cada prazo em separado. Este projeto pergunta se uma decisão ótima sob incerteza, formulada como programa inteiro estocástico de dois estágios, reduz o custo esperado em relação a essa regra. Propõe-se uma escada de seis políticas, da regra atual ao problema do jornaleiro por turno e à programação inteira determinística, estocástica de dois estágios, robusta e multiestágio em horizonte rolante, com a regra de ficar com a mais simples que não for superada. Os cenários sairão de previsões probabilísticas dos movimentos, da produtividade e das ausências, e a previsão será avaliada também pelo custo da decisão que induz, e não só pelo erro. A avaliação será um \textit{backtest} em horizonte rolante que, em cada data, usa só a informação disponível naquele momento e mede o custo realizado e o nível de serviço. Um estudo de simulação verificará o método antes dos dados reais, e a tratabilidade (decomposição de Benders, \textit{progressive hedging} e heurísticas) será hipótese própria. O produto aplicado será um protótipo de planejador que recomenda ações com prazo e custo, sem substituir a decisão do supervisor. Como o núcleo do método pode ser desenvolvido com dados sintéticos, o projeto tem um plano alternativo caso o acesso aos dados internos não se concretize.
+}
+\en{%
+Companies that operate logistics yards decide their driver workforce on several horizons: they hire weeks in advance, set a standard schedule by day and shift every week and, close to the day, move drivers between shifts, request overtime or call in on-call and temporary drivers, each action with its own cost, limit and minimum lead time. In industry practice, these decisions usually follow a rule that applies a fixed buffer to a point forecast of demand, ignoring both the forecast uncertainty and the relative cost of having too few or too many drivers, and decides each horizon separately. This project asks whether an optimal decision under uncertainty, formulated as a two-stage stochastic integer program, reduces the expected cost relative to that rule. A ladder of six policies is proposed, from the current rule to a newsvendor problem per shift and to deterministic, two-stage stochastic, robust and multistage rolling-horizon integer programming, with the rule of keeping the simplest one that is not outperformed. Scenarios will come from probabilistic forecasts of moves, productivity and absences, and forecasts will also be evaluated by the cost of the decisions they induce, not only by their error. Evaluation will be a rolling-horizon backtest that, at each date, uses only the information then available and measures realized cost and service level. A simulation study will check the method before real data are used, and tractability (Benders decomposition, progressive hedging and heuristics) will be a hypothesis of its own. The applied product will be a prototype planner that recommends actions with their deadlines and costs, without replacing the supervisor's decision. Since the core of the method can be developed with synthetic data, the project has a fallback plan in case access to internal data does not materialize.
+}
+
+\smallskip
+\noindent\textbf{\tr{Palavras-chave}{Keywords}:} \tr%
+  {Programação estocástica. Programação inteira. Escala de pessoal. Previsão probabilística. Logística.}%
+  {Stochastic programming. Integer programming. Staff scheduling. Probabilistic forecasting. Logistics.}
+
+% ======================================================================
+\section{\tr{Introdução}{Introduction}}
+
+\pt{%
+Este projeto trata de uma decisão que se repete todos os dias em operações de serviço: quantas pessoas escalar, em cada turno, para uma demanda que só se conhece depois. Esta seção descreve o problema de negócio, a pergunta de pesquisa, a justificativa e os objetivos. A Seção~\ref{sec:fundamentos} apresenta os fundamentos de pesquisa operacional e de previsão; a Seção~\ref{sec:metodologia}, a metodologia; a Seção~\ref{sec:riscos}, os riscos e sua mitigação; a Seção~\ref{sec:resultados}, os resultados esperados; e a Seção~\ref{sec:cronograma}, o cronograma.
+}
+\en{%
+This project addresses a decision that recurs every day in service operations: how many people to schedule, on each shift, for a demand that is only known afterwards. This section describes the business problem, the research question, the rationale and the objectives. Section~\ref{sec:fundamentos} presents the operations research and forecasting background; Section~\ref{sec:metodologia}, the methodology; Section~\ref{sec:riscos}, the risks and their mitigation; Section~\ref{sec:resultados}, the expected results; and Section~\ref{sec:cronograma}, the timeline.
+}
+
+\subsection{\tr{Motivação: como se decide a equipe de um pátio}{Motivation: how a yard's workforce is decided}}
+
+\pt{%
+Empresas de operação de pátio logístico movimentam carretas entre docas, vagas e portarias de centros de distribuição com motoristas de caminhões de manobra. A demanda é medida em movimentos, e cada unidade opera em geral em três turnos de 8 horas. O candidato é gestor de inteligência artificial e \textit{analytics} numa empresa desse setor, com dezenas de unidades nos Estados Unidos, e trabalha no dia a dia com os dados que o projeto pretende usar.
+}
+\en{%
+Logistics yard companies move trailers between docks, parking spots and gates of distribution centers using yard truck drivers. Demand is measured in moves, and each site usually operates three 8-hour shifts. The applicant is an artificial intelligence and analytics manager at a company in this sector, with tens of sites in the United States, and works daily with the data the project intends to use.
+}
+
+\pt{%
+A equipe de cada unidade se decide em três prazos (Figura~\ref{fig:prazos}). No mais longo, a empresa contrata, com semanas de antecedência. No intermediário, fixa a cada semana a escala-padrão: quantos motoristas trabalham em cada dia da semana e turno. No mais curto, perto do dia, remaneja motoristas entre turnos, pede horas extras, limitadas por motorista, ou chama sobreaviso e temporários. Cada recurso tem custo, limite e prazo mínimo próprios, e os mais tardios costumam ser os mais caros. Em compensação, quanto mais perto do dia, mais se sabe sobre a demanda: no exemplo fictício da figura, a meia largura do intervalo da previsão cai de cerca de \exIncContr\% da média no prazo de contratação para \exIncEscala\% no da escala e \exIncSobre\% doze horas antes do turno.
+}
+\en{%
+Each site's workforce is decided on three horizons (Figure~\ref{fig:prazos}). On the longest, the company hires, weeks in advance. On the intermediate one, it sets the standard schedule every week: how many drivers work on each weekday and shift. On the shortest, close to the day, it moves drivers between shifts, requests overtime, capped per driver, or calls in on-call and temporary drivers. Each recourse action has its own cost, limit and minimum lead time, and the later ones tend to be the most expensive. In return, the closer to the day, the more is known about demand: in the fictitious example in the figure, the half-width of the forecast interval falls from about \exIncContr\% of the mean at the hiring horizon to \exIncEscala\% at the scheduling horizon and \exIncSobre\% twelve hours before the shift.
+}
+
+\begin{figure}[!htbp]
+\centering
+\caption{\tr%
+  {Prazos das decisões de equipe de uma unidade e incerteza da previsão em cada prazo, num exemplo de valores fictícios}%
+  {Lead times of a site's workforce decisions and forecast uncertainty at each lead time, in an example with fictitious values}}
+\label{fig:prazos}
+\includegraphics[width=\textwidth]{\arqfig{fig_prazos}}
+\fonte{\tr%
+  {Fonte: elaborado pelo autor. Prazos e incertezas são ilustrativos e não vêm de nenhuma base de dados. Cada linha vai do prazo mínimo da ação até o turno; \corpb{em azul, com quadrado,}{linha contínua, com quadrado:} decisões do primeiro estágio; \corpb{em laranja, tracejadas, com círculo,}{linhas tracejadas, com círculo:} recursos do segundo estágio (Seção~\ref{sec:formulacao}).}%
+  {Source: prepared by the author. Lead times and uncertainties are illustrative and do not come from any dataset. Each line runs from the action's minimum lead time to the shift; \corpb{blue, with a square:}{solid line, with a square:} first-stage decisions; \corpb{orange, dashed, with a circle:}{dashed lines, with a circle:} second-stage recourse (Section~\ref{sec:formulacao}).}}
+\end{figure}
+
+\pt{%
+Na prática do setor, a escala costuma ser decidida por uma regra simples. O número de motoristas da unidade $u$ no dia $\tau$ e turno $s$ é
+}
+\en{%
+In industry practice, the schedule is usually decided by a simple rule. The number of drivers at site $u$ on day $\tau$ and shift $s$ is
+}
+\begin{equation}
+\label{eq:regra}
+n_{u\tau s} = \max\Bigl\{ m_s,\ \Bigl\lceil \frac{\hat D_{u\tau s}\,(1+\delta)}{\pi_{us}\,H} \Bigr\rceil \Bigr\},
+\end{equation}
+\pt{%
+em que $\hat D_{u\tau s}$ é a previsão pontual de movimentos, $\delta$ uma folga fixa, $\pi_{us}$ a produtividade em movimentos por hora, $H$ a duração do turno e $m_s$ o mínimo por turno. Os recursos de curto prazo são usados na ordem do custo, do mais barato ao mais caro, até cobrir a falta prevista, e a escala-padrão muda quando um turno fica curto em duas de três semanas seguidas. A regra é transparente, mas tem três limites: a folga é a mesma para turnos de demanda estável e muito variável; não depende do custo de faltar motorista (horas extras, chamadas de última hora, movimentos atrasados) nem do de sobrar (horas pagas ociosas); e cada prazo é decidido em separado, embora uma escala um pouco maior possa evitar horas extras caras e a flexibilidade de curto prazo permita uma escala menor.
+}
+\en{%
+where $\hat D_{u\tau s}$ is the point forecast of moves, $\delta$ a fixed buffer, $\pi_{us}$ the productivity in moves per hour, $H$ the shift length and $m_s$ the minimum per shift. Short-term recourse is used in order of cost, from cheapest to most expensive, until the forecast shortfall is covered, and the standard schedule changes when a shift is short in two of three consecutive weeks. The rule is transparent, but it has three limitations: the buffer is the same for shifts with stable and with highly variable demand; it depends neither on the cost of too few drivers (overtime, last-minute calls, delayed moves) nor on that of too many (idle paid hours); and each horizon is decided separately, although a slightly larger schedule may avoid expensive overtime and short-term flexibility allows a smaller schedule.
+}
+
+\subsection{\tr{Problema e pergunta de pesquisa}{Problem and research question}}
+\label{sec:problema}
+
+\pt{%
+O problema tem três dificuldades. A primeira é a incerteza: a demanda de um turno varia com o dia, a época do ano e a operação dos clientes, e a produtividade e as ausências também variam. A segunda é o acoplamento no tempo: a escala vale para a semana inteira, os motoristas trabalham em padrões de turnos com limites de jornada e descanso, e as horas extras têm teto semanal. A terceira é a integralidade: em equipes de poucas pessoas por turno, o arredondamento pesa. A pesquisa operacional tem ferramentas para as três, a programação estocástica e a programação inteira, mas a regra da Equação~\eqref{eq:regra} não usa nenhuma delas. Diante dessas dificuldades, a pergunta de pesquisa é:
+}
+\en{%
+The problem has three difficulties. The first is uncertainty: the demand of a shift varies with the day, the season and the clients' operations, and productivity and absences also vary. The second is coupling over time: the schedule holds for the whole week, drivers work shift patterns with limits on working hours and rest, and overtime has a weekly cap. The third is integrality: in teams of a few people per shift, rounding matters. Operations research has tools for all three, stochastic programming and integer programming, but the rule of Equation~\eqref{eq:regra} uses none of them. Given these difficulties, the research question is:
+}
+
+\begin{quote}
+\itshape
+\tr%
+  {Uma decisão de equipe ótima sob incerteza, formulada como programa inteiro estocástico, reduz o custo realizado (horas pagas, horas extras, chamadas de última hora e movimentos não atendidos) em relação à regra com folga fixa, num \textit{backtest} em horizonte rolante?}%
+  {Does an optimal workforce decision under uncertainty, formulated as a stochastic integer program, reduce the realized cost (paid hours, overtime, last-minute calls and unmet moves) relative to the fixed-buffer rule, in a rolling-horizon backtest?}
+\end{quote}
+
+\pt{%
+A pergunta é comparativa, e qualquer resposta é útil. Se o modelo ganhar, a empresa passa a ter uma política melhor; se empatar, a regra de parcimônia da Seção~\ref{sec:escada} mantém a regra atual ou a alternativa mais simples, agora com evidência de que ela basta. Da pergunta saem três hipóteses, detalhadas na Seção~\ref{sec:hipoteses}: H1 responde a ela diretamente, medindo o valor da solução estocástica no \textit{backtest}; H2 pergunta se a previsão que tem melhor escore probabilístico é também a que leva à decisão de menor custo; e H3 verifica se a formulação pode ser resolvida para todas as unidades no tempo de uma rotina diária de planejamento. Uma quarta hipótese, opcional, liga a escala à segurança.
+}
+\en{%
+The question is comparative, and any answer is useful. If the model wins, the company gains a better policy; if it ties, the parsimony rule of Section~\ref{sec:escada} keeps the current rule or the simplest alternative, now with evidence that it suffices. Three hypotheses follow from the question, detailed in Section~\ref{sec:hipoteses}: H1 answers it directly, measuring the value of the stochastic solution in the backtest; H2 asks whether the forecast with the best probabilistic score is also the one that leads to the lowest-cost decision; and H3 checks whether the formulation can be solved for all sites within a daily planning routine. A fourth, optional hypothesis links scheduling to safety.
+}
+
+\subsection{\tr{Justificativa}{Rationale}}
+
+\pt{%
+Na prática, o projeto ataca a maior parcela de custo de um serviço intensivo em mão de obra. Horas extras e chamadas de última hora são a forma mais cara de cobrir um pico, e turnos com gente de sobra pagam horas ociosas; uma política que escolha melhor onde pôr a folga reduz os dois. A previsão, hoje julgada por erro percentual médio, que não diz quanto o erro custa, passará a ser julgada pela decisão que induz. Há ainda uma ligação com a segurança: horas extras em dias seguidos e turnos curtos aumentam a carga de cada motorista, e a literatura associa jornadas longas a mais lesões \parencite{dembe2005}.
+}
+\en{%
+In practice, the project tackles the largest cost component of a labor-intensive service. Overtime and last-minute calls are the most expensive way to cover a peak, and overstaffed shifts pay for idle hours; a policy that better chooses where to place the buffer reduces both. Forecasts, today judged by mean percentage error, which does not say how much the error costs, will be judged by the decisions they induce. There is also a link to safety: overtime on consecutive days and short-staffed shifts increase each driver's workload, and the literature associates long working hours with more injuries \parencite{dembe2005}.
+}
+
+\pt{%
+No método, o projeto compara uma escada de políticas, da regra atual à programação inteira estocástica multiestágio, numa avaliação que imita o uso real. Escala de pessoal é tema clássico da pesquisa operacional \parencite{ernst2004,vandenbergh2013}, e há formulações estocásticas de dois estágios para dimensionamento e escala integrados, sobretudo em enfermagem \parencite{kim2015}. A aplicação a operações de pátio, com recursos de prazos diferentes, demanda medida em movimentos e produtividade incerta, e com a previsão avaliada pela decisão, parece pouco estudada \preencher{conferir na revisão bibliográfica}. O método se estende a outros serviços com turnos e demanda variável, como centros de distribuição, portos e atendimento. É pesquisa operacional aplicada, com ciência de dados na previsão e na avaliação, ligada à atividade profissional do candidato.
+}
+\en{%
+Methodologically, the project compares a ladder of policies, from the current rule to multistage stochastic integer programming, in an evaluation that mimics actual use. Staff scheduling is a classic operations research topic \parencite{ernst2004,vandenbergh2013}, and there are two-stage stochastic formulations for integrated staffing and scheduling, mostly in nursing \parencite{kim2015}. The application to yard operations, with recourse actions of different lead times, demand measured in moves and uncertain productivity, and with forecasts evaluated by the decision, appears to have received little study \preencher{check in the literature review}. The method extends to other services with shifts and variable demand, such as distribution centers, ports and customer service. It is applied operations research, with data science in forecasting and evaluation, tied to the applicant's professional activity.
+}
+
+\subsection{\tr{Objetivos}{Objectives}}
+
+\pt{%
+O objetivo geral é comparar políticas de dimensionamento e escala de motoristas sob demanda incerta, da regra com folga fixa à programação inteira estocástica com decisões em múltiplos prazos, pelo custo realizado num \textit{backtest} que respeita a informação disponível em cada data. Os objetivos específicos são:
+}
+\en{%
+The general objective is to compare driver staffing and scheduling policies under uncertain demand, from the fixed-buffer rule to stochastic integer programming with decisions on multiple horizons, by their realized cost in a backtest that respects the information available at each date. The specific objectives are:
+}
+\begin{enumerate}[label=\alph*)]
+  \item \tr%
+    {construir uma base por unidade, dia e turno, com movimentos, horas pagas, escalas e ações tomadas, e registrar a data em que cada informação fica disponível;}%
+    {build a dataset by site, day and shift, with moves, paid hours, schedules and actions taken, recording the date on which each piece of information becomes available;}
+  \item \tr%
+    {desenvolver previsões probabilísticas de movimentos, produtividade e ausências e um gerador de cenários conjuntos entre turnos e dias;}%
+    {develop probabilistic forecasts of moves, productivity and absences and a generator of joint scenarios across shifts and days;}
+  \item \tr%
+    {formular o problema como programa inteiro estocástico de dois estágios e multiestágio, com os prazos mínimos de cada ação, e compará-lo com a regra atual e as alternativas mais simples (H1);}%
+    {formulate the problem as a two-stage and multistage stochastic integer program, with the minimum lead time of each action, and compare it with the current rule and the simpler alternatives (H1);}
+  \item \tr%
+    {verificar se a ordem dos modelos de previsão pelo escore probabilístico coincide com a ordem pelo custo da decisão (H2);}%
+    {check whether the ranking of forecasting models by probabilistic score matches their ranking by decision cost (H2);}
+  \item \tr%
+    {avaliar métodos de solução que resolvam todas as unidades dentro da janela diária de planejamento (H3);}%
+    {assess solution methods that solve all sites within the daily planning window (H3);}
+  \item \tr%
+    {desenvolver um protótipo de planejador que recomende ações com prazo e custo, com regras de governança para o uso.}%
+    {develop a prototype planner that recommends actions with deadlines and costs, with governance rules for its use.}
+\end{enumerate}
+
+% ======================================================================
+\section{\tr{Fundamentação teórica}{Theoretical background}}
+\label{sec:fundamentos}
+
+\pt{%
+Antes do método, é preciso entender por que a decisão de equipe é um problema de decisão sob incerteza, e não só de previsão. A primeira subseção situa o problema na literatura de escala de pessoal; as três seguintes apresentam as ferramentas que respondem às três dificuldades da Seção~\ref{sec:problema}; a última trata de jornada e segurança, que motiva a extensão opcional.
+}
+\en{%
+Before turning to the method, it is necessary to understand why the workforce decision is a decision problem under uncertainty, and not merely a forecasting problem. The first subsection places the problem in the staff scheduling literature; the next three present the tools that address the three difficulties of Section~\ref{sec:problema}; the last addresses working hours and safety, which motivates the optional extension.
+}
+
+\subsection{\tr{Dimensionamento e escala de pessoal}{Staffing and scheduling}}
+
+\pt{%
+A literatura de escala de pessoal costuma separar o problema em etapas: o dimensionamento, que define quantas pessoas são necessárias em cada período; a escala de turnos, que define quantas pessoas trabalham em cada turno e padrão; e a atribuição, que define quem trabalha em cada turno \parencite{ernst2004}. As revisões mostram que a maior parte dos modelos é determinística, com a demanda dada, e que a incerteza aparece em uma minoria de trabalhos, em geral na demanda \parencite{vandenbergh2013}. Quando a demanda varia ao longo do dia e da semana, tratar cada período como se fosse estacionário pode levar a requisitos de pessoal errados, e há métodos próprios para esse caso \parencite{green2007,defraeye2016}. Este projeto fica nas duas primeiras etapas: decide o dimensionamento e a escala por unidade, dia e turno, e deixa a atribuição de cada motorista para o supervisor. Isso mantém o modelo em dados agregados e o afasta de qualquer avaliação individual (Seção~\ref{sec:etica}).
+}
+\en{%
+The staff scheduling literature usually splits the problem into stages: staffing, which defines how many people are needed in each period; shift scheduling, which defines how many people work each shift and pattern; and rostering, which defines who works each shift \parencite{ernst2004}. Reviews show that most models are deterministic, with given demand, and that uncertainty appears in a minority of studies, usually in demand \parencite{vandenbergh2013}. When demand varies over the day and the week, treating each period as if it were stationary may lead to wrong staffing requirements, and there are methods specific to this case \parencite{green2007,defraeye2016}. This project stays within the first two stages: it decides staffing and scheduling by site, day and shift, and leaves the assignment of each driver to the supervisor. This keeps the model on aggregated data and away from any individual assessment (Section~\ref{sec:etica}).
+}
+
+\pt{%
+O trabalho mais próximo formula o dimensionamento e a escala integrados de enfermagem como programa inteiro estocástico de dois estágios: a escala é decidida antes de conhecer a demanda, e ajustes de curto prazo são decididos depois \parencite{kim2015}\preencher{conferir na fonte os recursos de segundo estágio e o método de solução}. Este projeto parte dessa estrutura e acrescenta recursos com prazos diferentes, que pedem formulação multiestágio, produtividade e ausências incertas e a avaliação da previsão pela decisão.
+}
+\en{%
+The closest work formulates integrated nurse staffing and scheduling as a two-stage stochastic integer program: the schedule is decided before demand is known, and short-term adjustments are decided afterwards \parencite{kim2015}\preencher{check in the source the second-stage recourse and the solution method}. This project starts from this structure and adds recourse actions with different lead times, which call for a multistage formulation, uncertain productivity and absences, and the evaluation of forecasts by the decision.
+}
+
+\subsection{\tr{Decisão sob incerteza}{Decision under uncertainty}}
+
+\pt{%
+O caso mais simples do problema é o de um turno isolado, sem acoplamento nem recursos. Escalar $n$ motoristas, cada um com capacidade de $K = \pi H$ movimentos no turno, contra uma demanda aleatória $D$, custa
+}
+\en{%
+The simplest case of the problem is a single shift, with no coupling and no recourse. Scheduling $n$ drivers, each with a capacity of $K = \pi H$ moves in the shift, against a random demand $D$, costs
+}
+\begin{equation}
+\label{eq:jornaleiro}
+C(n) = \frac{1}{K}\Bigl( c^{\mathrm s}\, \mathbb{E}\bigl[(nK - D)^+\bigr] + c^{\mathrm f}\, \mathbb{E}\bigl[(D - nK)^+\bigr] \Bigr),
+\qquad
+F\bigl(n^\ast K\bigr) \approx \frac{c^{\mathrm f}}{c^{\mathrm f} + c^{\mathrm s}},
+\end{equation}
+\pt{%
+em que $c^{\mathrm s}$ é o custo de sobrar e $c^{\mathrm f}$ o de faltar um motorista-turno, e $F$ é a distribuição da demanda. É o problema do jornaleiro: a capacidade ótima é o quantil da demanda dado pela razão crítica, e o $n$ inteiro ótimo é um dos dois inteiros vizinhos dessa capacidade dividida por $K$. A Figura~\ref{fig:jornaleiro} mostra a diferença em relação à regra num exemplo de números fictícios: dois turnos com a mesma média de \exMedia{} movimentos, um estável (desvio-padrão de \exDpBaixa) e um incerto (desvio-padrão de \exDpAlta), produtividade de \exProd{} movimentos por hora paga, folga de \exFolga\% e custo de faltar \exCFalta{} vezes o de sobrar, o que dá a razão crítica de \num{\exQuantil}. A regra escala \exRegra{} motoristas nos dois turnos. O jornaleiro escala \exOtimoBaixa{} no turno estável e \exOtimoAlta{} no incerto, e o custo esperado cai \exReducaoBaixa\% no primeiro e \exReducaoAlta\% no segundo: a mesma folga sobra num turno e falta no outro. A previsão pontual não basta para essa decisão; é preciso a distribuição.
+}
+\en{%
+where $c^{\mathrm s}$ is the cost of one surplus driver-shift and $c^{\mathrm f}$ the cost of one missing driver-shift, and $F$ is the distribution of demand. This is the newsvendor problem: the optimal capacity is the demand quantile given by the critical ratio, and the optimal integer $n$ is one of the two integers next to that capacity divided by $K$. Figure~\ref{fig:jornaleiro} shows the difference from the rule in an example with fictitious numbers: two shifts with the same mean of \exMedia{} moves, one stable (standard deviation of \exDpBaixa) and one uncertain (standard deviation of \exDpAlta), productivity of \exProd{} moves per paid hour, a buffer of \exFolga\% and a shortage cost \exCFalta{} times the surplus cost, which gives a critical ratio of \num{\exQuantil}. The rule schedules \exRegra{} drivers on both shifts. The newsvendor schedules \exOtimoBaixa{} on the stable shift and \exOtimoAlta{} on the uncertain one, and the expected cost falls by \exReducaoBaixa\% on the first and \exReducaoAlta\% on the second: the same buffer is too large on one shift and too small on the other. A point forecast is not enough for this decision; the distribution is needed.
+}
+
+\begin{figure}[!htbp]
+\centering
+\caption{\tr%
+  {Um turno fictício: demanda prevista, motoristas pela regra com folga fixa e pelo problema do jornaleiro, e custo esperado}%
+  {A fictitious shift: forecast demand, drivers under the fixed-buffer rule and under the newsvendor problem, and expected cost}}
+\label{fig:jornaleiro}
+\includegraphics[width=\textwidth]{\arqfig{fig_jornaleiro}}
+\fonte{\tr%
+  {Fonte: elaborado pelo autor. Parâmetros fictícios, declarados no script que gera a figura. (a) Demanda prevista nos dois turnos; as linhas verticais \corpb{coloridas}{contínua e tracejada} marcam a capacidade ótima de cada turno e a pontilhada, a capacidade pela regra. (b) Custo esperado da Equação~\eqref{eq:jornaleiro} em motoristas-turno; o marcador cheio indica o mínimo.}%
+  {Source: prepared by the author. Fictitious parameters, declared in the script that generates the figure. (a) Forecast demand on the two shifts; the \corpb{colored}{solid and dashed} vertical lines mark the optimal capacity of each shift and the dotted one, the capacity under the rule. (b) Expected cost from Equation~\eqref{eq:jornaleiro} in driver-shifts; the filled marker indicates the minimum.}}
+\end{figure}
+
+\pt{%
+Com vários turnos acoplados e recursos de curto prazo, o problema vira um programa estocástico de dois estágios \parencite{birge2011}. No primeiro estágio, decide-se o que precisa ser fixado antes da demanda; no segundo, depois de observá-la, o recurso; e minimiza-se o custo do primeiro estágio mais o valor esperado do custo do recurso. Duas medidas comparam essa solução com alternativas \parencite{birge2011}. Seja $\mathrm{RP}$ o custo esperado ótimo do programa estocástico; $\mathrm{EEV}$ o custo esperado de usar a solução do problema determinístico com a demanda média; e $\mathrm{WS}$ o custo esperado se cada cenário fosse conhecido antes da decisão. Então
+}
+\en{%
+With several coupled shifts and short-term recourse, the problem becomes a two-stage stochastic program \parencite{birge2011}. In the first stage, what must be fixed before demand is known is decided; in the second, after observing it, the recourse; and the first-stage cost plus the expected recourse cost is minimized. Two measures compare this solution with alternatives \parencite{birge2011}. Let $\mathrm{RP}$ be the optimal expected cost of the stochastic program; $\mathrm{EEV}$ the expected cost of using the solution of the deterministic problem with mean demand; and $\mathrm{WS}$ the expected cost if each scenario were known before the decision. Then
+}
+\begin{equation}
+\label{eq:vss}
+\mathrm{VSS} = \mathrm{EEV} - \mathrm{RP} \ge 0, \qquad \mathrm{EVPI} = \mathrm{RP} - \mathrm{WS} \ge 0,
+\end{equation}
+\pt{%
+em que o valor da solução estocástica (VSS) mede quanto se ganha ao considerar a incerteza em vez de planejar pela média, e o valor esperado da informação perfeita (EVPI) mede quanto valeria prever sem erro. O VSS é a versão de modelo da pergunta de pesquisa, e o EVPI dá um teto para o ganho de melhorar a previsão. Quando a decisão se repete em vários prazos, com informação chegando entre eles, a formulação vira multiestágio, com a exigência de não antecipação: cada decisão só pode depender da informação disponível na data em que é tomada \parencite{shapiro2021}.
+}
+\en{%
+where the value of the stochastic solution (VSS) measures how much is gained by considering uncertainty instead of planning for the mean, and the expected value of perfect information (EVPI) measures how much an error-free forecast would be worth. The VSS is the model version of the research question, and the EVPI gives a ceiling for the gain from improving the forecast. When the decision recurs on several horizons, with information arriving between them, the formulation becomes multistage, with the nonanticipativity requirement: each decision can depend only on the information available on the date it is made \parencite{shapiro2021}.
+}
+
+\pt{%
+Quando a distribuição é mal conhecida, a otimização robusta protege a decisão contra todos os valores de um conjunto de incerteza. No conjunto com orçamento, no máximo $\Gamma$ demandas desviam do valor nominal ao mesmo tempo, o que controla o conservadorismo; o custo dessa proteção é o preço da robustez \parencite{bertsimas2004}.
+}
+\en{%
+When the distribution is poorly known, robust optimization protects the decision against all values in an uncertainty set. In the budgeted set, at most $\Gamma$ demands deviate from their nominal values at the same time, which controls conservatism; the cost of this protection is the price of robustness \parencite{bertsimas2004}.
+}
+
+\subsection{\tr{Da previsão à decisão}{From forecast to decision}}
+
+\pt{%
+O programa estocástico recebe cenários de uma previsão probabilística, avaliada por escores próprios, que premiam a previsão que coincide com a distribuição verdadeira: a perda quantílica (\textit{pinball}), para um quantil, e o escore de probabilidade ranqueada contínuo (CRPS), que integra a perda quantílica sobre todos os quantis \parencite{gneiting2007}. Modelos de séries temporais com sazonalidade, como os de suavização exponencial, dão distribuições de previsão por construção \parencite{hyndman2021}.
+}
+\en{%
+The stochastic program receives scenarios from a probabilistic forecast, evaluated by proper scores, which reward the forecast that matches the true distribution: the quantile (pinball) loss, for one quantile, and the continuous ranked probability score (CRPS), which integrates the quantile loss over all quantiles \parencite{gneiting2007}. Time series models with seasonality, such as exponential smoothing models, yield forecast distributions by construction \parencite{hyndman2021}.
+}
+
+\pt{%
+Um escore bom não garante uma decisão boa. A Equação~\eqref{eq:jornaleiro} mostra que, para um turno isolado, a decisão só depende de um quantil da distribuição; uma previsão pode ter CRPS menor e errar mais justamente esse quantil. Daí vem uma linha recente que avalia, e às vezes treina, a previsão pela decisão. A abordagem ``prever, depois otimizar'' com perda orientada à decisão mede o erro da previsão pelo aumento de custo da decisão resultante \parencite{elmachtoub2022}. A analítica prescritiva usa métodos de aprendizado de máquina para ponderar observações passadas parecidas com a situação atual e resolve o problema de decisão com esses pesos \parencite{bertsimas2020}. No problema do jornaleiro com covariáveis, a decisão pode ser aprendida diretamente dos dados, sem estimar a distribuição \parencite{ban2019}. O projeto usa essa linha de dois modos: para avaliar os modelos de previsão pelo custo realizado (H2) e como alternativa à geração de cenários (Seção~\ref{sec:cenarios}).
+}
+\en{%
+A good score does not guarantee a good decision. Equation~\eqref{eq:jornaleiro} shows that, for a single shift, the decision depends only on one quantile of the distribution; a forecast may have a lower CRPS and miss precisely that quantile by more. Hence a recent line of work that evaluates, and sometimes trains, forecasts by the decision. The ``predict, then optimize'' approach with a decision-focused loss measures forecast error by the increase in cost of the resulting decision \parencite{elmachtoub2022}. Prescriptive analytics uses machine learning methods to weight past observations similar to the current situation and solves the decision problem with these weights \parencite{bertsimas2020}. In the newsvendor problem with covariates, the decision can be learned directly from data, without estimating the distribution \parencite{ban2019}. The project uses this line in two ways: to evaluate forecasting models by realized cost (H2) and as an alternative to scenario generation (Section~\ref{sec:cenarios}).
+}
+
+\subsection{\tr{Ponte com o dimensionamento de lotes}{Bridge to lot sizing}}
+\label{sec:lotes}
+
+\pt{%
+Visto de longe, o problema de equipe é um planejamento de capacidade em vários períodos com três ingredientes: custos fixos de decisão, como contratar ou mudar a escala-padrão; um recurso de capacidade limitado e caro, a hora extra; e, se os movimentos não atendidos num turno passarem para o seguinte, atendimento com atraso. É a estrutura do dimensionamento de lotes capacitado com atraso, em que a produção de cada período tem custo de preparação e limite de capacidade e a demanda pode ser atendida depois, com penalidade. Essa literatura tem reformulações estendidas e desigualdades válidas que fortalecem a relaxação linear e aceleram a solução \parencite{pochet2006}. A diferença é que serviço não se estoca: o movimento pode atrasar, mas não adiantar. O projeto vai investigar quais reformulações e desigualdades se transferem para a escala, uma contribuição de método além da aplicação.
+}
+\en{%
+Seen from afar, the workforce problem is multi-period capacity planning with three ingredients: fixed decision costs, such as hiring or changing the standard schedule; a limited and expensive capacity resource, overtime; and, if moves unmet in one shift carry over to the next, delayed service. This is the structure of capacitated lot sizing with backlogging, in which each period's production has a setup cost and a capacity limit and demand can be met later, at a penalty. This literature has extended reformulations and valid inequalities that strengthen the linear relaxation and speed up the solution \parencite{pochet2006}. The difference is that service cannot be stored: a move can be delayed, but not advanced. The project will investigate which reformulations and inequalities carry over to scheduling, a methodological contribution beyond the application.
+}
+
+\subsection{\tr{Carga de trabalho, jornada e segurança}{Workload, working hours and safety}}
+
+\pt{%
+A escala não afeta só o custo: turno curto aumenta os movimentos por hora de cada motorista, e hora extra alonga a jornada. A literatura de saúde ocupacional associa horas extras e jornadas longas a taxas maiores de lesões, mesmo depois de controlar características do trabalho e do trabalhador \parencite{dembe2005}. Outros estudos examinam a relação entre o tempo no emprego e as lesões de trabalho \parencite{breslin2006} e as lesões entre trabalhadores temporários \parencite{smith2010}\preencher{conferir os achados nas fontes}, o que importa quando o recurso é chamar temporários. Ela justifica a extensão opcional (H4): limites para a intensidade de trabalho no modelo, com o seu custo medido.
+}
+\en{%
+Scheduling does not affect only cost: a short-staffed shift raises each driver's moves per hour, and overtime lengthens working hours. The occupational health literature associates overtime and long working hours with higher injury rates, even after controlling for job and worker characteristics \parencite{dembe2005}. Other studies examine the relation between job tenure and work injuries \parencite{breslin2006} and injuries among temporary workers \parencite{smith2010}\preencher{check the findings in the sources}, which matters when the recourse is to call in temporaries. It justifies the optional extension (H4): limits on work intensity in the model, with their cost measured.
+}
+
+% ======================================================================
+\section{\tr{Metodologia}{Methodology}}
+\label{sec:metodologia}
+
+\pt{%
+O estudo é comparativo, com dados observacionais e decisões simuladas, em três níveis: descritivo (variação da demanda, da produtividade e das ausências e reconstrução das decisões da regra atual), preditivo (previsões e cenários) e prescritivo (a escada de políticas da Seção~\ref{sec:escada}). A unidade de decisão é a combinação de unidade, dia e turno, agrupada em semanas de planejamento, e a unidade de avaliação é a unidade-semana. Todas as quantidades de equipe serão medidas em motoristas-turno equivalentes, isto é, horas pagas divididas pela duração do turno, e nunca em pessoas distintas vistas num turno (Seção~\ref{sec:produtividade}).
+}
+\en{%
+The study is comparative, with observational data and simulated decisions, at three levels: descriptive (variation of demand, productivity and absences and reconstruction of the current rule's decisions), predictive (forecasts and scenarios) and prescriptive (the policy ladder of Section~\ref{sec:escada}). The decision unit is the combination of site, day and shift, grouped into planning weeks, and the evaluation unit is the site-week. All workforce quantities will be measured in equivalent driver-shifts, that is, paid hours divided by shift length, and never in distinct people seen in a shift (Section~\ref{sec:produtividade}).
+}
+
+\subsection{\tr{Hipóteses}{Hypotheses}}
+\label{sec:hipoteses}
+
+\pt{%
+As hipóteses têm hipótese nula, teste e critério de decisão definidos de antemão. Os limiares de relevância prática serão fixados com a operação e registrados num plano de análise antes de abrir o período de teste do \textit{backtest}.
+}
+\en{%
+The hypotheses have a null hypothesis, a test and a decision criterion defined in advance. The thresholds of practical relevance will be set with operations staff and recorded in an analysis plan before the backtest's test period is opened.
+}
+
+\pt{%
+\textbf{H1 (valor da solução estocástica).} No período de teste, a política de dois estágios (D3, Seção~\ref{sec:escada}) tem custo realizado menor que a regra atual (D0). Para cada unidade-semana $(u,w)$, seja $\Delta_{uw} = C^{\mathrm{D0}}_{uw} - C^{\mathrm{D3}}_{uw}$, com o custo realizado da Equação~\eqref{eq:custo}. A hipótese nula é que a média de $\Delta_{uw}$ seja menor ou igual a zero. O teste é pareado, com intervalo por \textit{bootstrap} em blocos de semanas dentro de cada unidade, e o teste de \textcite{diebold1995} como confirmação. A hipótese nula é rejeitada se o limite inferior do intervalo de 95\% for positivo e a redução média superar a diferença mínima relevante (por exemplo, 3\% do custo de D0). A mesma comparação entre D2 e D3 dá a versão realizada do VSS da Equação~\eqref{eq:vss}.
+}
+\en{%
+\textbf{H1 (value of the stochastic solution).} In the test period, the two-stage policy (D3, Section~\ref{sec:escada}) has a lower realized cost than the current rule (D0). For each site-week $(u,w)$, let $\Delta_{uw} = C^{\mathrm{D0}}_{uw} - C^{\mathrm{D3}}_{uw}$, with the realized cost of Equation~\eqref{eq:custo}. The null hypothesis is that the mean of $\Delta_{uw}$ is less than or equal to zero. The test is paired, with an interval from a block bootstrap over weeks within each site, and the test of \textcite{diebold1995} as confirmation. The null hypothesis is rejected if the lower bound of the 95\% interval is positive and the mean reduction exceeds the minimum relevant difference (for example, 3\% of D0's cost). The same comparison between D2 and D3 gives the realized version of the VSS of Equation~\eqref{eq:vss}.
+}
+
+\pt{%
+\textbf{H2 (calibração e decisão).} Previsões com CRPS menor induzem decisões de menor custo. Para um conjunto de modelos de previsão (Seção~\ref{sec:cenarios}), cada um alimentando a mesma política D3, calculam-se por unidade o CRPS e o custo realizado, e mede-se a concordância entre as duas ordens pelo $\tau$ de Kendall. A hipótese nula é que a concordância média entre unidades seja menor ou igual a zero, avaliada por \textit{bootstrap} sobre as unidades. Como análise secundária, a mesma concordância será calculada para a perda quantílica no quantil crítico da Equação~\eqref{eq:jornaleiro} e para o erro percentual absoluto médio (MAPE), e as três serão comparadas com a correção de \textcite{holm1979}. A expectativa teórica é que a perda no quantil crítico ordene melhor que o CRPS e que o MAPE ordene pior; um resultado contrário também é informativo.
+}
+\en{%
+\textbf{H2 (calibration and decision).} Forecasts with lower CRPS induce lower-cost decisions. For a set of forecasting models (Section~\ref{sec:cenarios}), each feeding the same D3 policy, the CRPS and the realized cost are computed by site, and the agreement between the two rankings is measured by Kendall's $\tau$. The null hypothesis is that the mean agreement across sites is less than or equal to zero, assessed by a bootstrap over sites. As a secondary analysis, the same agreement will be computed for the quantile loss at the critical quantile of Equation~\eqref{eq:jornaleiro} and for the mean absolute percentage error (MAPE), and the three will be compared with the \textcite{holm1979} correction. The theoretical expectation is that the loss at the critical quantile ranks better than the CRPS and that the MAPE ranks worse; a contrary result is also informative.
+}
+
+\pt{%
+\textbf{H3 (tratabilidade).} A política D3 resolve todas as unidades dentro da janela diária de planejamento, com folga de otimalidade pequena. Para cada instância diária, registram-se o tempo, a folga do programa inteiro e a folga estatística da aproximação por média amostral \parencite{kleywegt2002}. A hipótese nula é que a proporção de instâncias dentro do limite de tempo e com folgas abaixo dos limiares (por exemplo, 1\% e 2\%) seja menor ou igual a 95\%; ela é rejeitada se o limite inferior do intervalo de 95\% da proporção superar 95\%. Se D3 não atingir o critério, os métodos da Seção~\ref{sec:solucao} serão comparados pelo mesmo critério.
+}
+\en{%
+\textbf{H3 (tractability).} The D3 policy solves all sites within the daily planning window, with a small optimality gap. For each daily instance, the time, the integer programming gap and the statistical gap of the sample average approximation \parencite{kleywegt2002} are recorded. The null hypothesis is that the proportion of instances within the time limit and with gaps below the thresholds (for example, 1\% and 2\%) is less than or equal to 95\%; it is rejected if the lower bound of the 95\% interval of the proportion exceeds 95\%. If D3 does not meet the criterion, the methods of Section~\ref{sec:solucao} will be compared under the same criterion.
+}
+
+\pt{%
+\textbf{H4 (segurança, opcional).} Limitar a intensidade de trabalho, por exemplo proibindo horas extras em mais de um número de dias seguidos por motorista equivalente e penalizando turnos com movimentos por hora paga acima do usual da unidade, aumenta pouco o custo realizado. Como o objetivo é mostrar que a diferença é pequena, o teste é o de dois testes unilaterais (TOST), com margem de equivalência de, por exemplo, 2\% do custo de D3 \parencite{schuirmann1987,lakens2017}.
+}
+\en{%
+\textbf{H4 (safety, optional).} Limiting work intensity, for example by forbidding overtime on more than a given number of consecutive days per equivalent driver and penalizing shifts with moves per paid hour above the site's usual level, increases realized cost only slightly. Since the goal is to show that the difference is small, the test is the two one-sided tests procedure (TOST), with an equivalence margin of, for example, 2\% of D3's cost \parencite{schuirmann1987,lakens2017}.
+}
+
+\subsection{\tr{Fontes de dados}{Data sources}}
+
+\pt{%
+Os dados serão internos e agregados por unidade, dia e turno, sem dados pessoais (Quadro~\ref{qua:fontes}). As duas fontes principais são os registros de movimentos concluídos, que dão a demanda, e as horas pagas e escalas da folha de pagamento, que dão a escala realizada, as horas extras e as ausências; as duas juntas dão a produtividade. A ordem de grandeza é de dezenas de unidades, três turnos por dia e alguns anos de histórico, o que dá dezenas de milhares de unidades-turno.
+}
+\en{%
+The data will be internal and aggregated by site, day and shift, with no personal data (Box~\ref{qua:fontes}). The two main sources are the records of completed moves, which give demand, and the paid hours and schedules from payroll, which give the actual schedule, overtime and absences; together they give productivity. The order of magnitude is tens of sites, three shifts per day and a few years of history, which gives tens of thousands of site-shifts.
+}
+
+\begin{quadro}[!htbp]
+\centering
+\caption{\tr{Fontes de dados previstas e seu uso no modelo}{Planned data sources and their use in the model}}
+\label{qua:fontes}
+\footnotesize
+\singlespacing
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\tr{Fonte}{Source} & \tr{Granularidade}{Granularity} & \tr{Atualização e defasagem}{Update and lag} & \tr{Limitação}{Limitation} & \tr{Uso no modelo}{Use in the model} \\
+\midrule
+\tr{Movimentos concluídos}{Completed moves} & \tr{evento com data e hora, agregado por unidade, dia operacional e turno}{event with date and time, aggregated by site, operating day and shift} & \tr{contínua; disponível no dia seguinte}{continuous; available the next day} & \tr{limitados pela capacidade quando falta gente (demanda censurada)}{capped by capacity when staff is short (censored demand)} & \tr{demanda $D$ (alvo da previsão) e numerador da produtividade}{demand $D$ (forecast target) and numerator of productivity} \\
+\addlinespace
+\tr{Horas pagas e escalas}{Paid hours and schedules} & \tr{unidade, dia e turno, agregadas, sem dados pessoais}{site, day and shift, aggregated, no personal data} & \tr{por período de pagamento; disponível depois do fechamento da folha}{per pay period; available after payroll closes} & \tr{atribuição ao turno pelas horas; escala planejada pode estar incompleta}{shift assigned from hours; planned schedule may be incomplete} & \tr{escala realizada, horas extras, ausências $\phi$, denominador da produtividade}{actual schedule, overtime, absences $\phi$, denominator of productivity} \\
+\addlinespace
+\tr{Equipamentos}{Equipment} & \tr{tratores por unidade}{tractors per site} & \tr{eventual}{occasional} & \tr{trocas e manutenção não registradas por turno}{swaps and maintenance not recorded by shift} & \tr{limite $K_u$ de motoristas simultâneos}{limit $K_u$ on simultaneous drivers} \\
+\addlinespace
+\tr{Custos e prazos}{Costs and lead times} & \tr{tipo de ação, em termos relativos}{action type, in relative terms} & \tr{definidos com a operação antes do teste}{set with operations staff before the test} & \tr{custo de faltar difícil de medir}{shortage cost hard to measure} & \tr{parâmetros $c$ e $L_k$, com análise de sensibilidade}{parameters $c$ and $L_k$, with sensitivity analysis} \\
+\addlinespace
+\tr{Ações tomadas}{Actions taken} & \tr{ação, turno e data}{action, shift and date} & \tr{a confirmar}{to be confirmed} \preencher{\tr{conferir se existe registro sistemático}{check whether a systematic record exists}} & \tr{pode não existir; reconstruível em parte pelas horas extras}{may not exist; partly reconstructable from overtime} & \tr{reconstrução da política D0 e validação do recurso}{reconstruction of policy D0 and validation of recourse} \\
+\addlinespace
+\tr{Calendário}{Calendar} & \tr{dia e unidade}{day and site} & \tr{conhecido com antecedência}{known in advance} & \tr{eventos dos clientes nem sempre avisados}{client events not always announced} & \tr{covariável da previsão}{forecast covariate} \\
+\bottomrule
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\subsection{\tr{Disponibilidade temporal e vazamento}{Temporal availability and leakage}}
+\label{sec:vazamento}
+
+\pt{%
+Uma avaliação que usasse informação posterior à data da decisão teria custo otimista; é o vazamento descrito por \textcite{kaufman2012}. Aqui o risco é concreto, porque as decisões têm prazos diferentes e as fontes chegam com atrasos diferentes. A matriz do Quadro~\ref{qua:disponibilidade} diz o que se sabe em cada prazo de decisão. No \textit{backtest}, cada decisão será tomada só com as linhas marcadas como disponíveis no seu prazo, e a previsão usada será a que poderia ter sido feita naquela data, com os dados daquela data.
+}
+\en{%
+An evaluation that used information later than the decision date would yield an optimistic cost; this is the leakage described by \textcite{kaufman2012}. The risk is concrete here, because decisions have different lead times and sources arrive with different lags. The matrix in Box~\ref{qua:disponibilidade} states what is known at each decision lead time. In the backtest, each decision will be made only with the rows marked as available at its lead time, and the forecast used will be the one that could have been made on that date, with the data of that date.
+}
+
+\begin{quadro}[!htbp]
+\centering
+\caption{\tr{Matriz de disponibilidade: o que se sabe em cada prazo de decisão}{Availability matrix: what is known at each decision lead time}}
+\label{qua:disponibilidade}
+\footnotesize
+\singlespacing
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\tr{Informação}{Information} & \tr{Contratação (semanas antes)}{Hiring (weeks before)} & \tr{Escala-padrão (uma semana antes)}{Standard schedule (one week before)} & \tr{Recurso (dias ou horas antes)}{Recourse (days or hours before)} & \tr{Depois do turno}{After the shift} \\
+\midrule
+\tr{Movimentos realizados}{Realized moves} & \tr{até a data}{up to the date} & \tr{até a data}{up to the date} & \tr{até o turno anterior}{up to the previous shift} & \tr{sim; só como alvo de avaliação}{yes; only as evaluation target} \\
+\addlinespace
+\tr{Previsão de movimentos}{Forecast of moves} & \tr{a semanas, intervalo largo}{weeks ahead, wide interval} & \tr{a uma semana}{one week ahead} & \tr{a dias ou horas, intervalo estreito}{days or hours ahead, narrow interval} & \tr{não se aplica}{not applicable} \\
+\addlinespace
+\tr{Calendário, equipe ativa e contratações em curso}{Calendar, active staff and hires in progress} & \tr{parcial (eventos ainda não avisados)}{partial (events not yet announced)} & \tr{sim}{yes} & \tr{sim}{yes} & \tr{sim}{yes} \\
+\addlinespace
+\tr{Escala da semana}{Week's schedule} & \tr{não (decidida depois)}{no (decided later)} & \tr{é a decisão}{it is the decision} & \tr{sim}{yes} & \tr{sim}{yes} \\
+\addlinespace
+\tr{Ausências planejadas (férias, folgas)}{Planned absences (vacations, days off)} & \tr{parcial}{partial} & \tr{sim}{yes} & \tr{sim}{yes} & \tr{sim}{yes} \\
+\addlinespace
+\tr{Ausências não planejadas}{Unplanned absences} & \tr{não; só como distribuição}{no; only as a distribution} & \tr{não; só como distribuição}{no; only as a distribution} & \tr{parcial (avisos)}{partial (notices)} & \tr{sim}{yes} \\
+\addlinespace
+\tr{Horas pagas e horas extras do turno}{Paid hours and overtime of the shift} & \tr{não}{no} & \tr{não}{no} & \tr{não}{no} & \tr{só depois do fechamento da folha}{only after payroll closes} \\
+\bottomrule
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\pt{%
+Há uma segunda armadilha, a censura da demanda. Num turno com poucos motoristas, os movimentos realizados ficam limitados pela capacidade: o que se observa é o mínimo entre a demanda e o que a equipe conseguiu fazer, e parte da demanda passa para o turno seguinte ou se perde. Tratar esses valores como demanda subestima os picos justamente onde faltou gente. Os turnos possivelmente censurados serão identificados por sinais de capacidade esgotada, como produtividade perto do máximo da unidade, todos os motoristas escalados com horas extras ou acúmulo de movimentos no início do turno seguinte. Neles, a previsão será ajustada com verossimilhança de dados censurados, e a análise de sensibilidade vai comparar esse ajuste com a exclusão desses turnos. Se houver um registro de pedidos de movimento, ele será usado como medida direta da demanda \preencher{conferir se existe registro de pedidos de movimento}.
+}
+\en{%
+There is a second pitfall, demand censoring. On a shift with few drivers, realized moves are capped by capacity: what is observed is the minimum of demand and what the team managed to do, and part of the demand moves to the next shift or is lost. Treating these values as demand underestimates peaks precisely where staff was short. Possibly censored shifts will be identified by signs of exhausted capacity, such as productivity near the site's maximum, all scheduled drivers working overtime or a buildup of moves at the start of the next shift. For them, the forecast will be fitted with a censored-data likelihood, and the sensitivity analysis will compare this fit with excluding those shifts. If a record of move requests exists, it will be used as a direct measure of demand \preencher{check whether a record of move requests exists}.
+}
+
+\subsection{\tr{Produtividade e conversão de unidades}{Productivity and unit conversion}}
+\label{sec:produtividade}
+
+\pt{%
+A regra da Equação~\eqref{eq:regra} depende da produtividade $\pi_{us}$, da folga $\delta$ e, em muitas versões, de um percentual produtivo que desconta o tempo sem movimentos. Com a produtividade medida por hora ativa, o percentual produtivo vira um parâmetro arbitrário, que responde à mesma pergunta da folga: quanto proteger contra o pico. O projeto propõe três mudanças.
+}
+\en{%
+The rule of Equation~\eqref{eq:regra} depends on the productivity $\pi_{us}$, the buffer $\delta$ and, in many versions, a productive percentage that discounts time without moves. With productivity measured per active hour, the productive percentage becomes an arbitrary parameter, which answers the same question as the buffer: how much to protect against peaks. The project proposes three changes.
+}
+
+\pt{%
+A primeira é medir a produtividade por hora paga, $\pi_{u\tau s} = D_{u\tau s} / P_{u\tau s}$, em que $P_{u\tau s}$ são as horas pagas do turno. O tempo sem movimento já fica dentro de $\pi$, e o percentual produtivo deixa de existir. A segunda é tratar $\pi$ como incerta, com distribuição por unidade e turno estimada por um modelo hierárquico com encolhimento, para que unidades com pouco histórico se apoiem nas demais; a folga deixa de ser um parâmetro e passa a sair da distribuição conjunta de $D$ e $\pi$ e dos custos. A terceira é comparar sempre grandezas na mesma unidade: motoristas necessários, em equivalentes de turno inteiro, contra pessoas distintas vistas num turno mistura unidades, porque quem cobre parte do turno infla a contagem e cria um excedente aparente; toda comparação será em motoristas-turno equivalentes. Se a produtividade cair quando a equipe se aproxima do número de tratores, por congestionamento, a restrição de capacidade usará uma função côncava linear por partes.
+}
+\en{%
+The first is to measure productivity per paid hour, $\pi_{u\tau s} = D_{u\tau s} / P_{u\tau s}$, where $P_{u\tau s}$ are the shift's paid hours. Time without moves is then already inside $\pi$, and the productive percentage disappears. The second is to treat $\pi$ as uncertain, with a distribution by site and shift estimated by a hierarchical model with shrinkage, so that sites with little history borrow strength from the others; the buffer stops being a parameter and instead follows from the joint distribution of $D$ and $\pi$ and from the costs. The third is to always compare quantities in the same unit: required drivers, in full-shift equivalents, against distinct people seen in a shift mixes units, because those covering part of the shift inflate the count and create an apparent surplus; every comparison will be in equivalent driver-shifts. If productivity falls as the team approaches the number of tractors, through congestion, the capacity constraint will use a piecewise linear concave function.
+}
+
+\subsection{\tr{Previsão probabilística e geração de cenários}{Probabilistic forecasting and scenario generation}}
+\label{sec:cenarios}
+
+\pt{%
+Os modelos de previsão dos movimentos formam uma escada própria: um modelo ingênuo sazonal, que repete o mesmo dia da semana e turno das últimas semanas; modelos de suavização exponencial com sazonalidade semanal \parencite{hyndman2021}; regressão quantílica com covariáveis de calendário; e \textit{gradient boosting} quantílico. Todos serão avaliados por validação temporal, com origem móvel, pelo CRPS, pela perda quantílica nos quantis relevantes e pela cobertura dos intervalos \parencite{gneiting2007}. As ausências não planejadas e a produtividade terão distribuições empíricas condicionadas a unidade, turno e dia da semana.
+}
+\en{%
+The forecasting models for moves form a ladder of their own: a seasonal naive model, which repeats the same weekday and shift of recent weeks; exponential smoothing models with weekly seasonality \parencite{hyndman2021}; quantile regression with calendar covariates; and quantile gradient boosting. All will be evaluated by temporal validation, with a rolling origin, using the CRPS, the quantile loss at the relevant quantiles and interval coverage \parencite{gneiting2007}. Unplanned absences and productivity will have empirical distributions conditioned on site, shift and weekday.
+}
+
+\pt{%
+O programa estocástico precisa de cenários conjuntos, e não de quantis soltos, porque a demanda dos turnos de um dia e dos dias de uma semana é correlacionada. As trajetórias serão simuladas a partir dos modelos, com reamostragem dos resíduos em blocos de dias inteiros, e combinadas com sorteios de produtividade e de ausências. Para manter o problema tratável, os cenários serão reduzidos a um número $N$ escolhido pela folga estatística da Seção~\ref{sec:solucao}. Como alternativa, a abordagem prescritiva de \textcite{bertsimas2020} vai usar como cenários os dias passados mais parecidos com o dia previsto, com pesos dados por um modelo de aprendizado de máquina, o que dispensa estimar a distribuição.
+}
+\en{%
+The stochastic program needs joint scenarios, not separate quantiles, because the demand of the shifts of a day and of the days of a week is correlated. Sample paths will be simulated from the models, resampling residuals in blocks of whole days, and combined with draws of productivity and absences. To keep the problem tractable, scenarios will be reduced to a number $N$ chosen by the statistical gap of Section~\ref{sec:solucao}. As an alternative, the prescriptive approach of \textcite{bertsimas2020} will use as scenarios the past days most similar to the forecast day, with weights given by a machine learning model, which avoids estimating the distribution.
+}
+
+\subsection{\tr{Formulação}{Formulation}}
+\label{sec:formulacao}
+
+\pt{%
+O modelo é escrito para uma semana de planejamento. Os conjuntos são as unidades $\mathcal U$, os turnos $\mathcal S = \{1,2,3\}$, os dias da semana $\mathcal D$, os dias do horizonte $\mathcal T$, com $d(\tau)$ o dia da semana do dia $\tau$, os padrões semanais admissíveis $\mathcal P$ e os cenários $\Xi$, com probabilidades $p_\xi$. Cada padrão $p$ é um conjunto de turnos na semana que respeita as regras de jornada: no máximo $\ell$ turnos, janelas de 8 horas e descanso mínimo entre turnos; $a_{pds} = 1$ se o padrão inclui o turno $s$ do dia $d$. A formulação por padrões, clássica em escala de pessoal \parencite{ernst2004}, leva as regras de jornada para a definição de $\mathcal P$ e deixa o modelo linear.
+}
+\en{%
+The model is written for one planning week. The sets are the sites $\mathcal U$, the shifts $\mathcal S = \{1,2,3\}$, the weekdays $\mathcal D$, the days of the horizon $\mathcal T$, with $d(\tau)$ the weekday of day $\tau$, the admissible weekly patterns $\mathcal P$ and the scenarios $\Xi$, with probabilities $p_\xi$. Each pattern $p$ is a set of shifts in the week that complies with working-time rules: at most $\ell$ shifts, 8-hour windows and minimum rest between shifts; $a_{pds} = 1$ if the pattern includes shift $s$ of day $d$. The pattern-based formulation, classic in staff scheduling \parencite{ernst2004}, moves the working-time rules into the definition of $\mathcal P$ and keeps the model linear.
+}
+
+\pt{%
+No primeiro estágio, decidem-se as contratações $h_u \in \mathbb Z_+$, o número $v_{up} \in \mathbb Z_+$ de motoristas em cada padrão e, deles, a escala-padrão $x_{uds}$, com as mudanças $\Delta^\pm_{uds}$ em relação à escala anterior $x^0_{uds}$. O problema é
+}
+\en{%
+In the first stage, the hires $h_u \in \mathbb Z_+$, the number $v_{up} \in \mathbb Z_+$ of drivers on each pattern and, from them, the standard schedule $x_{uds}$, with the changes $\Delta^\pm_{uds}$ relative to the previous schedule $x^0_{uds}$, are decided. The problem is
+}
+\begin{equation}
+\label{eq:obj}
+\min\ \sum_{u} \Bigl[ c^{\mathrm h} h_u + \sum_{d,s} \bigl( c^{\mathrm x} x_{uds} + c^{\Delta} (\Delta^+_{uds} + \Delta^-_{uds}) \bigr) + \sum_{\xi \in \Xi} p_\xi\, Q_u(x_u, h_u, \xi) \Bigr]
+\end{equation}
+\pt{%
+sujeito a, para toda unidade $u$, dia $d$ e turno $s$,
+}
+\en{%
+subject to, for every site $u$, day $d$ and shift $s$,
+}
+\begin{equation}
+\label{eq:estagio1}
+\begin{gathered}
+x_{uds} = \sum_{p \in \mathcal P} a_{pds}\, v_{up}, \qquad
+\sum_{p \in \mathcal P} v_{up} \le n_u + h_u, \qquad
+m_s \le x_{uds} \le K_u, \\
+x_{uds} - x^0_{uds} = \Delta^+_{uds} - \Delta^-_{uds}, \qquad
+h_u, v_{up} \in \mathbb Z_+, \quad \Delta^\pm_{uds} \ge 0,
+\end{gathered}
+\end{equation}
+\pt{%
+em que $n_u$ é a equipe atual, $K_u$ o número de tratores e $c^\Delta$ o custo de mudar a escala, que dá estabilidade a ela. No segundo estágio, em cada cenário $\xi$, com demanda $D_{u\tau s}(\xi)$, produtividade $\pi_{u\tau s}(\xi)$ e ausências $\phi_{u\tau s}(\xi)$, decidem-se os remanejamentos $r^\pm_{u\tau s}$, os temporários $e_{u\tau s}$, os motoristas de sobreaviso $b_{u\tau s}$, as horas extras $o_{u\tau s}$ e os movimentos não atendidos $z_{u\tau s}$. O custo do recurso é
+}
+\en{%
+where $n_u$ is the current staff, $K_u$ the number of tractors and $c^\Delta$ the cost of changing the schedule, which gives it stability. In the second stage, in each scenario $\xi$, with demand $D_{u\tau s}(\xi)$, productivity $\pi_{u\tau s}(\xi)$ and absences $\phi_{u\tau s}(\xi)$, the reassignments $r^\pm_{u\tau s}$, the temporaries $e_{u\tau s}$, the on-call drivers $b_{u\tau s}$, the overtime $o_{u\tau s}$ and the unmet moves $z_{u\tau s}$ are decided. The recourse cost is
+}
+\begin{equation}
+\label{eq:estagio2}
+\begin{gathered}
+Q_u(x_u, h_u, \xi) = \min \sum_{\tau \in \mathcal T,\, s \in \mathcal S} \bigl( c^{\mathrm r} r^+_{u\tau s} + c^{\mathrm e} e_{u\tau s} + c^{\mathrm b} b_{u\tau s} + c^{\mathrm o} o_{u\tau s} + c^{\mathrm z} z_{u\tau s} \bigr) \\
+\text{\tr{s.a.}{s.t.}}\quad
+y_{u\tau s} = x_{u d(\tau) s} - \phi_{u\tau s}(\xi) + r^+_{u\tau s} - r^-_{u\tau s}, \qquad
+\textstyle\sum_{s} r^+_{u\tau s} = \sum_{s} r^-_{u\tau s}, \\
+\pi_{u\tau s}(\xi)\bigl[ H\,(y_{u\tau s} + e_{u\tau s} + b_{u\tau s}) + o_{u\tau s} \bigr] + z_{u\tau s} \ge D_{u\tau s}(\xi), \\
+m_s \le y_{u\tau s} + e_{u\tau s} + b_{u\tau s} \le K_u, \qquad
+o_{u\tau s} \le \bar o\, y_{u\tau s}, \qquad
+\textstyle\sum_{\tau,s} o_{u\tau s} \le \bar o^{\mathrm w} (n_u + h_u), \\
+e_{u\tau s} \le E_u, \quad b_{u\tau s} \le B_u, \quad
+r^-_{u\tau s} \le x_{u d(\tau) s} - \phi_{u\tau s}(\xi), \quad
+r^\pm, e, b \in \mathbb Z_+, \quad o, z \ge 0,
+\end{gathered}
+\end{equation}
+\pt{%
+em que $y_{u\tau s}$ é a equipe própria efetiva do turno, $\bar o$ o teto de horas extras por motorista no turno, $\bar o^{\mathrm w}$ o teto semanal por motorista, e $E_u$ e $B_u$ os limites de temporários e de sobreaviso. O remanejamento é definido por par de turnos compatível com o descanso mínimo; a Equação~\eqref{eq:estagio2} mostra só os totais. Para garantir que o segundo estágio tenha sempre solução (recurso relativamente completo), o mínimo por turno será tratado com uma variável de folga de custo alto. Numa variante com atraso, os movimentos não atendidos passam para o turno seguinte com penalidade, como no dimensionamento de lotes com atraso da Seção~\ref{sec:lotes}.
+}
+\en{%
+where $y_{u\tau s}$ is the effective own staff of the shift, $\bar o$ the overtime cap per driver in the shift, $\bar o^{\mathrm w}$ the weekly cap per driver, and $E_u$ and $B_u$ the limits on temporaries and on-call drivers. Reassignment is defined by pair of shifts compatible with minimum rest; Equation~\eqref{eq:estagio2} shows only the totals. To ensure that the second stage always has a solution (relatively complete recourse), the minimum per shift will be handled with a high-cost slack variable. In a backlogging variant, unmet moves carry over to the next shift at a penalty, as in lot sizing with backlogging in Section~\ref{sec:lotes}.
+}
+
+\pt{%
+O modelo de dois estágios supõe que todo o recurso conhece o cenário, o que superestima a flexibilidade: um temporário pedido \exPrazoTemp{} dias antes não sabe a demanda, e uma hora extra pedida no início do turno sabe quase tudo. Na versão multiestágio, cada ação $k$ com prazo mínimo $L_k$ só pode usar a informação disponível em $\tau - L_k$. Sendo $\xi_{[t]}$ a história do cenário até a data $t$, a exigência de não antecipação é
+}
+\en{%
+The two-stage model assumes that all recourse knows the scenario, which overstates flexibility: a temporary requested \exPrazoTemp{} days ahead does not know demand, and overtime requested at the start of the shift knows almost everything. In the multistage version, each action $k$ with minimum lead time $L_k$ can only use the information available at $\tau - L_k$. With $\xi_{[t]}$ the history of the scenario up to date $t$, the nonanticipativity requirement is
+}
+\begin{equation}
+\label{eq:naoantecipacao}
+\xi_{[\tau - L_k]} = \xi'_{[\tau - L_k]} \ \Longrightarrow\ u^k_{u\tau s}(\xi) = u^k_{u\tau s}(\xi'), \qquad k \in \{\mathrm{h}, \mathrm{x}, \mathrm{e}, \mathrm{r}, \mathrm{b}, \mathrm{o}\},
+\end{equation}
+\pt{%
+em que $u^k$ é a decisão da ação $k$: dois cenários iguais até a data da decisão levam à mesma decisão \parencite{shapiro2021}. A contratação, com prazo de \exPrazoContr{} semanas no exemplo da Figura~\ref{fig:prazos}, fica fora do horizonte de uma semana e é decidida num nível acima, com o mesmo modelo agregado por semana. Na extensão opcional (H4), entram restrições sobre a intensidade, como um limite de dias seguidos com horas extras por motorista equivalente, ou um custo sobre turnos com movimentos por hora paga acima do usual da unidade.
+}
+\en{%
+where $u^k$ is the decision of action $k$: two scenarios that are identical up to the decision date lead to the same decision \parencite{shapiro2021}. Hiring, with a lead time of \exPrazoContr{} weeks in the example of Figure~\ref{fig:prazos}, falls outside the one-week horizon and is decided one level up, with the same model aggregated by week. In the optional extension (H4), constraints on intensity are added, such as a limit on consecutive days with overtime per equivalent driver, or a cost on shifts with moves per paid hour above the site's usual level.
+}
+
+\subsection{\tr{Escada de decisões}{Decision ladder}}
+\label{sec:escada}
+
+\pt{%
+As políticas serão comparadas numa escada de seis degraus (Quadro~\ref{qua:escada}), da regra usada hoje até a formulação mais completa. Cada degrau acrescenta uma única ideia ao anterior, o que permite atribuir o ganho, ou a falta dele, a cada ideia: D1 contra D0 mede o valor de usar a distribuição e os custos num turno isolado; D2 contra D0, o valor de otimizar o acoplamento sem incerteza; D3 contra D2, o VSS; D4 contra D3, o preço de não confiar na distribuição; e D5 contra D3, o valor de respeitar os prazos de informação.
+}
+\en{%
+The policies will be compared along a six-step ladder (Box~\ref{qua:escada}), from the rule used today to the most complete formulation. Each step adds a single idea to the previous one, which makes it possible to attribute the gain, or its absence, to each idea: D1 versus D0 measures the value of using the distribution and the costs for a single shift; D2 versus D0, the value of optimizing the coupling without uncertainty; D3 versus D2, the VSS; D4 versus D3, the price of not trusting the distribution; and D5 versus D3, the value of respecting the information lead times.
+}
+
+\begin{quadro}[!htbp]
+\centering
+\caption{\tr{Escada de decisões, da regra atual à formulação mais completa}{Decision ladder, from the current rule to the most complete formulation}}
+\label{qua:escada}
+\footnotesize
+\singlespacing
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\tr{Degrau}{Step} & \tr{O que faz}{What it does} & \tr{Ideia acrescentada}{Idea added} \\
+\midrule
+\tr{D0: regra atual}{D0: current rule} & \tr{Equação~\eqref{eq:regra} com folga fixa e previsão pontual; recursos na ordem do custo; escala muda quando o turno fica curto em duas de três semanas}{Equation~\eqref{eq:regra} with fixed buffer and point forecast; recourse in order of cost; schedule changes when the shift is short in two of three weeks} & \tr{linha de base: a prática atual}{baseline: current practice} \\
+\addlinespace
+\tr{D1: jornaleiro por turno}{D1: newsvendor per shift} & \tr{cada turno escalado no quantil crítico da Equação~\eqref{eq:jornaleiro}; recursos como em D0}{each shift staffed at the critical quantile of Equation~\eqref{eq:jornaleiro}; recourse as in D0} & \tr{incerteza e custos relativos, turno a turno}{uncertainty and relative costs, shift by shift} \\
+\addlinespace
+\tr{D2: inteiro determinístico}{D2: deterministic integer} & \tr{Equações~\eqref{eq:obj} a \eqref{eq:estagio2} com um único cenário, a previsão pontual (solução do valor esperado)}{Equations~\eqref{eq:obj} to \eqref{eq:estagio2} with a single scenario, the point forecast (expected value solution)} & \tr{acoplamento: padrões, estabilidade, tetos semanais}{coupling: patterns, stability, weekly caps} \\
+\addlinespace
+\tr{D3: dois estágios}{D3: two-stage} & \tr{Equações~\eqref{eq:obj} a \eqref{eq:estagio2} com $N$ cenários, por aproximação por média amostral}{Equations~\eqref{eq:obj} to \eqref{eq:estagio2} with $N$ scenarios, by sample average approximation} & \tr{incerteza no problema acoplado (VSS)}{uncertainty in the coupled problem (VSS)} \\
+\addlinespace
+\tr{D4: robusto}{D4: robust} & \tr{pior caso sobre um conjunto de incerteza com orçamento $\Gamma$, escolhido na validação}{worst case over a budgeted uncertainty set with budget $\Gamma$, chosen in validation} & \tr{proteção sem distribuição (preço da robustez)}{protection without a distribution (price of robustness)} \\
+\addlinespace
+\tr{D5: multiestágio em horizonte rolante}{D5: multistage rolling horizon} & \tr{D3 com a não antecipação da Equação~\eqref{eq:naoantecipacao}, resolvido de novo a cada dia com a previsão atualizada}{D3 with the nonanticipativity of Equation~\eqref{eq:naoantecipacao}, re-solved every day with the updated forecast} & \tr{prazos de informação de cada ação}{information lead time of each action} \\
+\bottomrule
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\pt{%
+\textbf{Regra de parcimônia.} Os degraus serão comparados em ordem, pelo critério de H1. Um degrau só será aceito se reduzir o custo realizado em relação ao melhor degrau anterior com significância estatística e acima da diferença mínima relevante. Se empatar, fica o mais simples, por ser mais fácil de explicar, manter e auditar. Se D1 empatar com D3, a recomendação será trocar a folga fixa pelo quantil crítico, sem programa inteiro; se nenhum degrau superar D0, a regra atual fica, com evidência de que ela basta.
+}
+\en{%
+\textbf{Parsimony rule.} The steps will be compared in order, under the H1 criterion. A step will only be accepted if it reduces the realized cost relative to the best previous step with statistical significance and above the minimum relevant difference. In case of a tie, the simpler step is kept, because it is easier to explain, maintain and audit. If D1 ties with D3, the recommendation will be to replace the fixed buffer with the critical quantile, without an integer program; if no step beats D0, the current rule stays, with evidence that it suffices.
+}
+
+\subsection{\tr{Métodos de solução}{Solution methods}}
+\label{sec:solucao}
+
+\pt{%
+As unidades só se ligam por recursos compartilhados, como um grupo regional de temporários; sem eles, o problema se separa por unidade, e cada unidade é um programa inteiro misto de tamanho moderado. Quando houver recursos compartilhados, a restrição de ligação será relaxada por multiplicadores de Lagrange. Dentro de cada unidade, quatro métodos serão comparados pelo critério de H3:
+}
+\en{%
+Sites are linked only by shared resources, such as a regional pool of temporaries; without them, the problem separates by site, and each site is a mixed-integer program of moderate size. When there are shared resources, the linking constraint will be relaxed with Lagrange multipliers. Within each site, four methods will be compared under the H3 criterion:
+}
+\begin{enumerate}[label=\alph*)]
+  \item \tr%
+    {solução direta do equivalente determinístico por um \textit{solver} de programação inteira mista, com $N$ cenários: réplicas independentes dão um limite inferior, a avaliação numa amostra grande dá um superior, e $N$ cresce até a folga estatística ficar abaixo do limiar \parencite{kleywegt2002};}%
+    {direct solution of the deterministic equivalent by a mixed-integer programming solver, with $N$ scenarios: independent replications give a lower bound, evaluation on a large sample gives an upper one, and $N$ grows until the statistical gap falls below the threshold \parencite{kleywegt2002};}
+  \item \tr%
+    {decomposição de Benders, no método \textit{L-shaped} \parencite{vanslyke1969}, com o primeiro estágio inteiro no problema mestre e a relaxação linear do segundo estágio gerando os cortes; a integralidade do recurso volta por arredondamento, com o erro medido nas instâncias pequenas;}%
+    {Benders decomposition, in the L-shaped method \parencite{vanslyke1969}, with the integer first stage in the master problem and the linear relaxation of the second stage generating the cuts; recourse integrality is restored by rounding, with the error measured on small instances;}
+  \item \tr%
+    {\textit{progressive hedging}, que resolve cada cenário separadamente e penaliza a diferença entre as decisões até elas coincidirem \parencite{rockafellar1991}; é o método natural para a versão multiestágio D5, mas, com variáveis inteiras, funciona como heurística, sem garantia de convergência;}%
+    {progressive hedging, which solves each scenario separately and penalizes the difference between decisions until they agree \parencite{rockafellar1991}; it is the natural method for the multistage version D5 but, with integer variables, works as a heuristic, with no convergence guarantee;}
+  \item \tr%
+    {uma heurística de arredondamento da relaxação linear seguida de busca local nos padrões, como referência de tempo mínimo.}%
+    {a rounding heuristic on the linear relaxation followed by local search over patterns, as a minimum-time reference.}
+\end{enumerate}
+\pt{%
+Os critérios de parada são a folga do programa inteiro, a folga estatística, o limite de tempo da janela diária e, no \textit{progressive hedging}, o resíduo de não antecipação. As reformulações e desigualdades válidas da Seção~\ref{sec:lotes} serão testadas como reforço do modelo em todos os métodos. A implementação será em Python, com \textit{solvers} de código aberto e, para comparação, um \textit{solver} comercial com licença acadêmica.
+}
+\en{%
+The stopping criteria are the integer programming gap, the statistical gap, the time limit of the daily window and, in progressive hedging, the nonanticipativity residual. The reformulations and valid inequalities of Section~\ref{sec:lotes} will be tested as model strengthening in all methods. The implementation will be in Python, with open-source solvers and, for comparison, a commercial solver under an academic license.
+}
+
+\subsection{\tr{Validação e custo da decisão}{Validation and decision cost}}
+\label{sec:validacao}
+
+\pt{%
+A avaliação será um \textit{backtest} de decisão em horizonte rolante. Os primeiros anos do histórico servem para treinar as previsões e calibrar os parâmetros, e o último ano fica como período de teste, aberto uma única vez, depois de registrado o plano de análise. Em cada semana de teste, cada política decide a escala com a informação disponível na data (Quadro~\ref{qua:disponibilidade}), os recursos são decididos nos seus prazos, com a previsão atualizada, e por fim se aplicam a demanda, a produtividade e as ausências realizadas. Os recursos de todas as políticas seguem os mesmos prazos realistas. O custo realizado da unidade $u$ na semana $w$ é
+}
+\en{%
+Evaluation will be a rolling-horizon decision backtest. The first years of history serve to train the forecasts and calibrate the parameters, and the last year is kept as the test period, opened only once, after the analysis plan has been recorded. In each test week, each policy decides the schedule with the information available on the date (Box~\ref{qua:disponibilidade}), recourse actions are decided at their lead times, with the updated forecast, and finally the realized demand, productivity and absences are applied. The recourse of every policy follows the same realistic lead times. The realized cost of site $u$ in week $w$ is
+}
+\begin{equation}
+\label{eq:custo}
+C_{uw} = \sum_{d,s} \bigl( c^{\mathrm x} x_{uds} + c^\Delta |x_{uds} - x^0_{uds}| \bigr)
++ \sum_{\tau \in w,\, s} \bigl( c^{\mathrm r} r^+_{u\tau s} + c^{\mathrm e} e_{u\tau s} + c^{\mathrm b} b_{u\tau s} + c^{\mathrm o} o_{u\tau s} + c^{\mathrm z} z_{u\tau s} \bigr),
+\end{equation}
+\pt{%
+com as decisões que a política de fato tomou e a demanda realizada, mais o custo das contratações rateado pelas semanas. Além do custo, serão relatadas métricas de negócio: custo por movimento; horas ociosas pagas; parcela das horas extras nas horas pagas; proporção de turnos curtos; movimentos não atendidos; número de mudanças na escala; e proporção de decisões tomadas dentro do prazo. Os resultados serão relatados em termos relativos, como a redução porcentual em relação a D0, sem divulgar custos internos.
+}
+\en{%
+with the decisions the policy actually made and the realized demand, plus the cost of hires spread over the weeks. Besides cost, business metrics will be reported: cost per move; idle paid hours; share of overtime in paid hours; proportion of short-staffed shifts; unmet moves; number of schedule changes; and proportion of decisions made within the lead time. Results will be reported in relative terms, such as the percentage reduction relative to D0, without disclosing internal costs.
+}
+
+\pt{%
+O custo de faltar, $c^{\mathrm z}$, é o parâmetro mais difícil, porque inclui atraso ao cliente e possíveis multas. Por isso, além da análise de sensibilidade, a avaliação vai traçar a fronteira entre custo pago e nível de serviço: variando $c^{\mathrm z}$, cada política gera uma curva de custo contra movimentos não atendidos, e a comparação vale em cada nível de serviço. A generalização será verificada em unidades deixadas de fora da calibração e no período de teste.
+}
+\en{%
+The shortage cost, $c^{\mathrm z}$, is the hardest parameter, because it includes delay to the client and possible penalties. Therefore, besides the sensitivity analysis, the evaluation will trace the frontier between paid cost and service level: varying $c^{\mathrm z}$, each policy yields a curve of cost against unmet moves, and the comparison holds at each service level. Generalization will be checked on sites left out of calibration and on the test period.
+}
+
+\pt{%
+Antes de usar dados reais, um estudo de simulação com parâmetros conhecidos \parencite{morris2019} vai gerar dados sintéticos com a estrutura do problema: sazonalidade semanal e por turno, feriados, sobredispersão, ausências e produtividade incerta, em ordem de grandeza parecida com a real. Com a distribuição verdadeira conhecida, o estudo verifica se D3 chega perto do custo ótimo, se a estimativa do VSS é não viesada e se o teste de H2 tem poder.
+}
+\en{%
+Before real data are used, a simulation study with known parameters \parencite{morris2019} will generate synthetic data with the structure of the problem: weekly and shift seasonality, holidays, overdispersion, absences and uncertain productivity, at an order of magnitude similar to the real one. With the true distribution known, the study checks whether D3 comes close to the optimal cost, whether the VSS estimate is unbiased and whether the H2 test has power.
+}
+
+\subsection{\tr{Artefato e governança}{Artifact and governance}}
+
+\pt{%
+O produto aplicado será um protótipo de planejador web sobre tabelas agregadas. Toda semana, recomenda a escala-padrão de cada unidade, com o custo esperado; todo dia, recomenda as ações de recurso dos próximos turnos, cada uma com o prazo até quando pode ser tomada, o custo e o efeito esperado. Cada ação tem um status registrado: recomendada, aceita, recusada com motivo ou executada. O uso segue três regras de governança:
+}
+\en{%
+The applied product will be a web prototype planner over aggregated tables. Every week, it recommends each site's standard schedule, with the expected cost; every day, it recommends recourse actions for the coming shifts, each with the deadline by which it can be taken, the cost and the expected effect. Each action has a recorded status: recommended, accepted, rejected with a reason, or executed. Use follows three governance rules:
+}
+\begin{enumerate}[label=\alph*)]
+  \item \tr%
+    {o planejador recomenda e não decide: a escala e os recursos continuam com o supervisor da unidade, que pode ajustá-los e registrar o motivo;}%
+    {the planner recommends and does not decide: the schedule and the recourse stay with the site supervisor, who can adjust them and record the reason;}
+  \item \tr%
+    {o planejador avisa quando a incerteza é alta, isto é, quando o intervalo da previsão é largo em relação à média ou quando a demanda recente sai do padrão histórico, e mostra a faixa de custos possíveis em vez de um número só;}%
+    {the planner warns when uncertainty is high, that is, when the forecast interval is wide relative to the mean or when recent demand departs from the historical pattern, and shows the range of possible costs instead of a single number;}
+  \item \tr%
+    {a revisão humana é obrigatória quando a recomendação muda muito a escala em relação à semana anterior ou quando o modelo não encontra solução que respeite todas as regras.}%
+    {human review is mandatory when the recommendation changes the schedule substantially from the previous week or when the model finds no solution that complies with all rules.}
+\end{enumerate}
+\pt{%
+Os ajustes registrados e os motivos voltam como dados para revisar os parâmetros de custo. A versão divulgada na dissertação usará só dados sintéticos; a integração com os sistemas da empresa é trabalho de engenharia, fora do escopo da pesquisa.
+}
+\en{%
+Recorded adjustments and their reasons return as data to revise the cost parameters. The version disclosed in the dissertation will use only synthetic data; integration with the company's systems is engineering work, outside the scope of the research.
+}
+
+\subsection{\tr{Ética e confidencialidade}{Ethics and confidentiality}}
+\label{sec:etica}
+
+\pt{%
+Horas pagas e escalas vêm da folha e são dados pessoais no nível individual. O uso será formalizado com a empresa antes do início: só dados agregados por unidade, dia e turno, sem identificar pessoas; empresa, clientes e unidades substituídos por códigos; análise dentro do ambiente de dados da empresa; e divulgação só de resultados relativos, sem custos ou salários. A pesquisa seguirá os princípios de finalidade, necessidade e segurança da Lei Geral de Proteção de Dados Pessoais (LGPD), além das regras do país de origem dos dados.
+}
+\en{%
+Paid hours and schedules come from payroll and are personal data at the individual level. Their use will be formalized with the company before the start: only data aggregated by site, day and shift, with no identification of people; company, clients and sites replaced by codes; analysis within the company's data environment; and disclosure only of relative results, without costs or wages. The research will follow the principles of purpose, necessity and security of the Brazilian General Personal Data Protection Law (LGPD), in addition to the rules of the data's country of origin.
+}
+
+\pt{%
+A otimização de escala tem riscos próprios para quem trabalha: concentrar horas extras nas mesmas pessoas, mudar a escala com pouco aviso ou aumentar a intensidade de trabalho. O projeto trata isso de quatro formas: o modelo decide totais por turno, e não quem trabalha, e a distribuição das horas extras fica com o supervisor, com rodízio; tetos de horas extras, descanso mínimo e estabilidade da escala são restrições, e não preferências; a extensão H4 mede quanto custa limitar a intensidade; e o modelo nunca avalia a produtividade de um motorista, só de unidades e turnos.
+}
+\en{%
+Schedule optimization carries risks of its own for workers: concentrating overtime on the same people, changing the schedule with little notice or increasing work intensity. The project addresses this in four ways: the model decides totals per shift, not who works, and the distribution of overtime stays with the supervisor, with rotation; overtime caps, minimum rest and schedule stability are constraints, not preferences; the H4 extension measures how much limiting intensity costs; and the model never assesses a driver's productivity, only that of sites and shifts.
+}
+
+\subsection{\tr{Técnicas de matemática, estatística e computação}{Mathematical, statistical and computing techniques}}
+
+\pt{%
+Em pesquisa operacional, o projeto usa programação inteira mista, programação estocástica de dois estágios e multiestágio, aproximação por média amostral, decomposição de Benders, \textit{progressive hedging}, relaxação lagrangiana, otimização robusta e desigualdades válidas. Em estatística, usa previsão probabilística, regressão quantílica, modelos hierárquicos, dados censurados, escores próprios, \textit{bootstrap} em blocos, testes de equivalência e estudos de simulação. Em computação, usa SQL num ambiente de dados em nuvem, Python, \textit{solvers} de programação inteira, um protótipo web e controle de versão, com código aberto na parte que usa dados sintéticos.
+}
+\en{%
+In operations research, the project uses mixed-integer programming, two-stage and multistage stochastic programming, sample average approximation, Benders decomposition, progressive hedging, Lagrangian relaxation, robust optimization and valid inequalities. In statistics, it uses probabilistic forecasting, quantile regression, hierarchical models, censored data, proper scores, block bootstrap, equivalence tests and simulation studies. In computing, it uses SQL in a cloud data environment, Python, integer programming solvers, a web prototype and version control, with open code for the part using synthetic data.
+}
+
+% ======================================================================
+\section{\tr{Riscos e mitigação}{Risks and mitigation}}
+\label{sec:riscos}
+
+\pt{%
+Os principais riscos são de dados e de método, e cada um tem uma mitigação prevista desde o início (Quadro~\ref{qua:riscos}). O mais sério é o custo de faltar motorista, que não se observa diretamente; o desenho já parte dele, com custos relativos, fronteira de custo e nível de serviço e análise de sensibilidade.
+}
+\en{%
+The main risks concern data and method, and each has a mitigation planned from the start (Box~\ref{qua:riscos}). The most serious is the shortage cost, which is not directly observed; the design already assumes this, with relative costs, a cost and service level frontier and sensitivity analysis.
+}
+
+\begin{quadro}[!tp]
+\centering
+\caption{\tr{Riscos do projeto, efeito e mitigação}{Project risks, effect and mitigation}}
+\label{qua:riscos}
+\footnotesize
+\singlespacing
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\tr{Risco}{Risk} & \tr{Efeito}{Effect} & \tr{Mitigação}{Mitigation} \\
+\midrule
+\tr{Escala da folha incompleta ou de baixa qualidade}{Incomplete or low-quality payroll schedule} & \tr{escala realizada e ausências imprecisas; D0 mal reconstruída}{imprecise actual schedule and absences; D0 poorly reconstructed} & \tr{auditoria agregada por unidade; uso das unidades com cobertura completa; horas pagas como base}{aggregate audit by site; use of fully covered sites; paid hours as the base} \\
+\addlinespace
+\tr{Produtividade medida por aproximação}{Productivity measured by proxy} & \tr{capacidade por motorista enviesada}{biased capacity per driver} & \tr{produtividade por hora paga; distribuição em vez de fator fixo; análise de sensibilidade (Seção~\ref{sec:produtividade})}{productivity per paid hour; distribution instead of a fixed factor; sensitivity analysis (Section~\ref{sec:produtividade})} \\
+\addlinespace
+\tr{Demanda censurada}{Censored demand} & \tr{previsão subestima picos onde faltou gente}{forecast underestimates peaks where staff was short} & \tr{identificação dos turnos censurados; verossimilhança censurada; registro de pedidos, se existir (Seção~\ref{sec:vazamento})}{identification of censored shifts; censored likelihood; request record, if it exists (Section~\ref{sec:vazamento})} \\
+\addlinespace
+\tr{Custo de faltar difícil de estimar}{Shortage cost hard to estimate} & \tr{política ótima sensível a $c^{\mathrm z}$}{optimal policy sensitive to $c^{\mathrm z}$} & \tr{custos relativos definidos antes do teste; fronteira custo e nível de serviço; análise de sensibilidade}{relative costs set before the test; cost and service level frontier; sensitivity analysis} \\
+\addlinespace
+\tr{Ações tomadas sem registro}{Actions taken not recorded} & \tr{D0 reconstruída pela regra, e não pelo que foi feito}{D0 reconstructed from the rule, not from what was done} & \tr{reconstrução pela regra documentada, conferida com as horas extras pagas}{reconstruction from the documented rule, checked against paid overtime} \\
+\addlinespace
+\tr{Tamanho do problema}{Problem size} & \tr{solução fora da janela diária}{solution outside the daily window} & \tr{separação por unidade; aproximação por média amostral; Benders; \textit{progressive hedging}; heurística (H3)}{separation by site; sample average approximation; Benders; progressive hedging; heuristic (H3)} \\
+\addlinespace
+\tr{Mudança na operação (cliente novo, turnos alterados)}{Operational change (new client, altered shifts)} & \tr{quebra de série; previsão e avaliação distorcidas}{series break; distorted forecast and evaluation} & \tr{detecção de mudança; janela móvel de treino; unidades afetadas fora do teste}{change detection; rolling training window; affected sites outside the test} \\
+\addlinespace
+\tr{Acesso aos dados atrasa ou não sai}{Data access is delayed or denied} & \tr{\textit{backtest} com dados reais inviável}{backtest with real data infeasible} & \tr{pedido formal no primeiro semestre; plano alternativo com dados sintéticos (abaixo)}{formal request in the first semester; fallback plan with synthetic data (below)} \\
+\addlinespace
+\tr{Uso indevido da ferramenta}{Misuse of the tool} & \tr{decisão automática, pressão por intensidade, avaliação individual}{automatic decisions, pressure for intensity, individual assessment} & \tr{governança (recomenda, não decide) e regras éticas da Seção~\ref{sec:etica}}{governance (recommends, does not decide) and the ethical rules of Section~\ref{sec:etica}} \\
+\bottomrule
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\pt{%
+\textbf{Plano alternativo.} Se os dados internos não estiverem disponíveis, a pesquisa de método continua com dados sintéticos calibrados só por ordem de grandeza, gerados como no estudo de simulação da Seção~\ref{sec:validacao}, e, se possível, com uma base pública de demanda de serviço com sazonalidade semanal e por turno \preencher{escolher a base pública}. H1 e H2 serão testadas no \textit{backtest} sobre esses dados, H3 sobre instâncias sintéticas de tamanho real, e a ponte com o dimensionamento de lotes não depende de dados. O resultado continua sendo uma contribuição completa, aplicável aos dados reais quando estiverem disponíveis.
+}
+\en{%
+\textbf{Fallback plan.} If internal data are not available, the methodological research continues with synthetic data calibrated only by order of magnitude, generated as in the simulation study of Section~\ref{sec:validacao}, and, if possible, with a public service demand dataset with weekly and shift seasonality \preencher{choose the public dataset}. H1 and H2 will be tested in the backtest on these data, H3 on synthetic instances of realistic size, and the bridge to lot sizing does not depend on data. The result is still a complete contribution, applicable to real data once they become available.
+}
+
+% ======================================================================
+\section{\tr{Resultados esperados}{Expected results}}
+\label{sec:resultados}
+
+\pt{%
+Espera-se obter: uma base reprodutível por unidade, dia e turno, com a data de disponibilidade de cada informação; previsões probabilísticas e um gerador de cenários conjuntos para movimentos, produtividade e ausências; a resposta à pergunta de pesquisa, em qualquer sentido, com a comparação dos seis degraus da escada em custo realizado, nível de serviço e estabilidade da escala; uma avaliação de quanto o escore da previsão diz sobre o custo da decisão; uma comparação de métodos de solução; o protótipo do planejador, com as regras de governança; código aberto sobre dados sintéticos; e dois artigos, o primeiro com a formulação, a ponte com o dimensionamento de lotes e os métodos de solução (H3), e o segundo com o \textit{backtest} e a avaliação da previsão pela decisão (H1 e H2), com dados anonimizados e resultados relativos.
+}
+\en{%
+The expected outputs are: a reproducible dataset by site, day and shift, with the availability date of each piece of information; probabilistic forecasts and a joint scenario generator for moves, productivity and absences; the answer to the research question, in either direction, with the comparison of the six steps of the ladder in realized cost, service level and schedule stability; an assessment of how much the forecast score says about the decision cost; a comparison of solution methods; the planner prototype, with its governance rules; open code on synthetic data; and two papers, the first with the formulation, the bridge to lot sizing and the solution methods (H3), and the second with the backtest and the decision-based evaluation of forecasts (H1 and H2), with anonymized data and relative results.
+}
+
+% ======================================================================
+\section{\tr{Cronograma}{Timeline}}
+\label{sec:cronograma}
+
+\pt{%
+O prazo máximo do programa é de 36 meses, sem exame de qualificação, mas o plano é concluir em 24 meses (Quadro~\ref{qua:cronograma}), com o restante como margem de segurança. As disciplinas se concentram nos três primeiros semestres, e a formulação e o estudo de simulação vêm antes do \textit{backtest} com dados reais, para que o atraso no acesso a eles não pare o trabalho.
+}
+\en{%
+The program's maximum duration is 36 months, with no qualifying exam, but the plan is to finish in 24 months (Box~\ref{qua:cronograma}), with the remainder as a safety margin. Coursework is concentrated in the first three semesters, and the formulation and the simulation study come before the backtest with real data, so that delays in accessing the latter do not stop the work.
+}
+
+\begin{quadro}[!htbp]
+\centering
+\caption{\tr{Cronograma por semestre, com entregáveis e riscos}{Timeline by semester, with deliverables and risks}}
+\label{qua:cronograma}
+\footnotesize
+\singlespacing
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\tr{Semestre}{Semester} & \tr{Atividades}{Activities} & \tr{Entregáveis}{Deliverables} & \tr{Risco e mitigação}{Risk and mitigation} \\
+\midrule
+\tr{S1 (meses 1 a 6)}{S1 (months 1 to 6)} & \tr{disciplinas; proficiência em inglês; revisão bibliográfica; pedido formal de uso dos dados; formulação e gerador de dados sintéticos; base por unidade, dia e turno com datas de disponibilidade}{coursework; English proficiency; literature review; formal data use request; formulation and synthetic data generator; dataset by site, day and shift with availability dates} & \tr{formulação escrita; plano de análise com os limiares de H1 a H4; gerador sintético}{written formulation; analysis plan with the H1 to H4 thresholds; synthetic generator} & \tr{atraso no acordo de dados: formulação e simulação não dependem dele}{delay in the data agreement: formulation and simulation do not depend on it} \\
+\addlinespace
+\tr{S2 (meses 7 a 12)}{S2 (months 7 to 12)} & \tr{disciplinas; análise descritiva; previsões probabilísticas e cenários; estudo de simulação; degraus D0 a D3}{coursework; descriptive analysis; probabilistic forecasts and scenarios; simulation study; steps D0 to D3} & \tr{relatório descritivo; estudo de simulação; primeira comparação de H1}{descriptive report; simulation study; first H1 comparison} & \tr{custos de falta indefinidos: fronteira custo e nível de serviço no lugar de um valor único}{shortage costs undefined: cost and service level frontier instead of a single value} \\
+\addlinespace
+\tr{S3 (meses 13 a 18)}{S3 (months 13 to 18)} & \tr{disciplinas finais; métodos de solução (H3); reformulações de dimensionamento de lotes; degraus D4 e D5}{final coursework; solution methods (H3); lot-sizing reformulations; steps D4 and D5} & \tr{comparação de métodos; artigo 1 submetido}{comparison of methods; paper 1 submitted} & \tr{D5 lento demais: \textit{progressive hedging} como heurística e horizonte menor}{D5 too slow: progressive hedging as a heuristic and a shorter horizon} \\
+\addlinespace
+\tr{S4 (meses 19 a 24)}{S4 (months 19 to 24)} & \tr{\textit{backtest} no período de teste (H1 e H2); H4 opcional; protótipo do planejador; redação; depósito e defesa}{backtest on the test period (H1 and H2); optional H4; planner prototype; writing; submission and defense} & \tr{protótipo com regras de governança; artigo 2; dissertação}{prototype with governance rules; paper 2; dissertation} & \tr{dados reais indisponíveis: plano alternativo com dados sintéticos; atraso geral: até 12 meses de folga dentro do prazo de 36}{real data unavailable: fallback plan with synthetic data; general delay: up to 12 months of slack within the 36-month limit} \\
+\bottomrule
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\FloatBarrier
+\begingroup
+\singlespacing
+\setlength{\bibitemsep}{0.3\baselineskip}
+\printbibliography[title={\tr{Referências}{References}}]
+\endgroup
+
+\end{document}
