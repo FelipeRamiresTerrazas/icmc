@@ -69,3 +69,10 @@ Plano de 24 meses (4 semestres), dentro do prazo máximo de 36 meses do programa
 ## Referências (no `referencias.bib`, todas com CONFERIR)
 
 `ernst2004`, `vandenbergh2013`, `defraeye2016`, `birge2011`, `bertsimas2004`, `elmachtoub2022`, `pochet2006`, além de `hyndman2021`, `gneiting2007` e `dembe2005`, que já estavam no arquivo.
+
+Acrescentadas em 2026-12-06 para o projeto da inscrição em versão completa (`preprojeto/admissao.tex`), com os dados bibliográficos conferidos no Crossref pelo DOI, mas sem leitura do texto integral: `kim2015` (escala de enfermagem como programa inteiro estocástico de dois estágios, o trabalho mais próximo), `shapiro2021` (multiestágio e não antecipação), `kleywegt2002` (aproximação por média amostral), `vanslyke1969` (método *L-shaped*), `rockafellar1991` (*progressive hedging*), `green2007` (demanda que varia no tempo), `bertsimas2020` (analítica prescritiva) e `ban2019` (jornaleiro com covariáveis).
+
+## Documentos
+
+- `proposta/proposta.tex`: proposta curta (2 páginas por versão) para a conversa de janeiro de 2027.
+- `preprojeto/admissao.tex`: projeto da inscrição em versão completa (18 páginas por versão), com a formulação inteira, a escada D0 a D5, as hipóteses H1 a H4 com teste e critério, a matriz de disponibilidade e o cronograma S1 a S4. Onde ficou cada uma das 12 ações do projeto nota 10: `04-licoes-aplicadas.md`.

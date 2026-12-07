@@ -134,7 +134,7 @@ TXT = {
 def figura_prazos(lang, modo):
     pal = ef.paleta(modo)
     t = {k: v[lang] for k, v in TXT.items()}
-    fig, (ax0, ax1) = plt.subplots(2, 1, figsize=(ef.LARGURA, 3.55), sharex=True,
+    fig, (ax0, ax1) = plt.subplots(2, 1, figsize=(ef.LARGURA, 3.2), sharex=True,
                                    gridspec_kw=dict(height_ratios=[1, 2.3], hspace=0.08))
     xmin, xmax = eixo(46), -0.35
 
@@ -193,7 +193,7 @@ def figura_prazos(lang, modo):
 def figura_jornaleiro(lang, modo):
     pal = ef.paleta(modo)
     t = {k: v[lang] for k, v in TXT.items()}
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(ef.LARGURA, 2.6), gridspec_kw=dict(wspace=0.28))
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(ef.LARGURA, 2.45), gridspec_kw=dict(wspace=0.28))
     nr = regra()
     turnos = [("baixa", DP_BAIXA, pal["principal"], "-", "o"),
               ("alta", DP_ALTA, pal["secundaria"], "--", "s")]
