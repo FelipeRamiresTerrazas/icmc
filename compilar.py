@@ -37,6 +37,7 @@ DOCS = {
     "dissertacao": ("risco-patio/dissertacao", "main.tex", "Dissertacao_MECAI_Felipe_Terrazas"),
     # Projeto 2, RateIQ (rateiq/)
     "rateiq": ("rateiq/preprojeto", "admissao.tex", "Projeto_Precificacao_MECAI_Felipe_Terrazas"),  # projeto da inscricao, versao completa (sem limite de paginas)
+    "rateiq-jeff": ("rateiq/preprojeto", "admissao_jeff.tex", "Projeto_Precificacao_MECAI_Felipe_Terrazas_jeff"),  # copia com pendencias resolvidas, para enviar ao Jeff
     # Projeto 3, escala de motoristas (staffing/)
     "staffing": ("staffing/proposta", "proposta.tex", "Proposta_Escala_MECAI_Felipe_Terrazas"),  # proposta curta para conversa (no maximo 2 paginas)
     "staffing-pre": ("staffing/preprojeto", "admissao.tex", "Projeto_Escala_MECAI_Felipe_Terrazas"),  # projeto da inscricao, versao completa
