@@ -1,0 +1,191 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{estilo/icmc}
+\addbibresource{../../referencias.bib}
+
+% Proposta curta (no maximo 2 paginas por versao) da ideia 2: precificacao de mao de
+% obra em novas regioes. Resumo de rateiq/preprojeto/admissao.tex, no mesmo formato e
+% com as mesmas secoes da proposta curta da ideia 3 (staffing/proposta/proposta.tex),
+% para as duas serem comparadas numa conversa; nao e pre-projeto. Apresenta a IDEIA, no
+% futuro, sem resultados. Nao nomeia a empresa, o produto interno, clientes nem
+% unidades, e nao da salarios nem taxas (volumes so em ordem de grandeza).
+%
+% Compilar na raiz: python compilar.py rateiq-proposta   (ou --lingua pt --modo cor)
+% A mao, dentro desta pasta:
+%   TEXINPUTS=".;../../;" latexmk -pdf -outdir=output -jobname=Proposta_Precificacao_MECAI_Felipe_Terrazas proposta.tex
+% Acrescente _EN, _PB ou _EN_PB ao jobname para as outras versoes.
+
+\newcommand{\titulo}{\tr%
+  {Precificação de mão de obra em novas regiões: estimação de salários em pequenas áreas com incerteza calibrada}%
+  {Pricing labor in new regions: small area wage estimation with calibrated uncertainty}}
+
+\hypersetup{pdftitle={\titulo}}
+% Referencias conferidas em 26/12/2026 (OpenAlex, catalogo de biblioteca ou pagina da fonte):
+% so para estas chaves a nota CONFERIR do .bib some no PDF. Chave nova volta a aparecer
+% marcada ate ser conferida e entrar na lista.
+\DeclareSourcemap{\maps[datatype=bibtex]{\map{
+  \step[fieldsource=entrykey, match=\regexp{\A(rao2015|fay1979|dehnel2020|erciulescu2022|gotway2002|lei2018|gneiting2007|kaufman2012|bls2025oews)\Z}, final]
+  \step[fieldset=note, null]}}}
+% Para caber em 2 paginas: fonte de 11 pt, espaco simples, margens menores e titulos
+% proximos do texto (texto para conversa; o edital e a ABNT valem para o pre-projeto)
+\geometry{top=2cm,left=2cm,bottom=2cm,right=2cm}
+\setstretch{1.0}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{4pt}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\section}{\bfseries\color{destaque}\normalsize\MakeUppercase}{\thesection}{6pt}{}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+% Referencias: sem o nome da serie dos livros e com 0,15 linha entre elas, em vez da
+% linha inteira da NBR 6023:2018 que o biblatex-abnt impoe (so neste documento, para caber)
+\AtEveryBibitem{\clearfield{series}}
+\appto{\bibsetup}{\setlength{\bibitemsep}{0.15\baselineskip}\emergencystretch=3em}
+% "et al." em italico (ABNT.md, secao 5), tambem nas versoes antigas do biblatex-abnt
+\ifingles\else\DefineBibliographyStrings{brazilian}{andothers={\textit{et al\adddot}}}\fi
+
+% Quadro (ABNT: conteudo textual em grade, com bordas), titulo em cima e fonte embaixo
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=loq,placement=htbp,name=\tr{Quadro}{Box}]{quadro}
+\newcommand{\fonte}[1]{\par\smallskip{\footnotesize #1\par}}
+\newcommand{\marca}{$\bullet$}
+
+\begin{document}
+
+\begin{center}
+\singlespacing
+{\small\bfseries \tr{UNIVERSIDADE DE SÃO PAULO}{UNIVERSITY OF SÃO PAULO}\\
+\tr{INSTITUTO DE CIÊNCIAS MATEMÁTICAS E DE COMPUTAÇÃO}{INSTITUTE OF MATHEMATICAL AND COMPUTER SCIENCES}\par}
+\vspace{1pt}
+{\small \tr%
+  {Mestrado Profissional em Matemática, Estatística e Computação Aplicadas à Indústria (MECAI)}%
+  {Professional Master's Program in Mathematics, Statistics and Computing Applied to Industry (MECAI)}\par}
+\vspace{6pt}
+{\large\bfseries\color{destaque}\titulo\par}
+\vspace{4pt}
+{\normalsize Felipe Ramires Terrazas\par}
+{\small \tr{Proposta de pesquisa, versão para conversa}{Research proposal, discussion draft}
+  \enspace·\enspace \tr{Linha de pesquisa: Modelagem de Risco}{Research line: Risk Modeling}\par}
+\end{center}
+
+\section{\tr{Problema e motivação}{Problem and motivation}}
+
+\pt{%
+Empresas que operam pátios logísticos vendem horas de trabalho de motoristas e operadores. A cada proposta comercial, decidem quanto pagar ao trabalhador na região e quanto cobrar do cliente por hora. A taxa cobrada $b$ sai de uma cadeia de multiplicações:
+}
+\en{%
+Companies that operate logistics yards sell hours of work by drivers and operators. In every commercial proposal, they decide how much to pay workers in the region and how much to charge the client per hour. The billed rate $b$ comes from a chain of multiplications:
+}
+\begin{equation}
+\label{eq:taxa}
+b = \frac{p\,(1+c)\,h}{1-m},
+\end{equation}
+\pt{%
+em que $p$ é o salário por hora, $c$ os encargos, como fração do salário, $h$ a razão entre horas pagas e horas faturáveis e $m$ a margem sobre o preço. A gestão define $c$, $h$ e $m$; numa região nova, quase toda a incerteza está em $p$, e cada dólar de erro no salário vira $(1+c)h/(1-m)$ dólares de erro na taxa. Hoje, o salário é pesquisado à mão em algumas fontes, combinadas por uma média de pesos fixos, que não mede a incerteza nem distingue fontes precisas de imprecisas. A pergunta é se combinar as fontes pela precisão de cada uma erra menos que essa média nas áreas sem histórico próprio. A estimação em pequenas áreas, consolidada em estatística oficial \parencite{rao2015}, trata desse tipo de problema e já foi aplicada a salários, como os de pequenas empresas por distrito \parencite{dehnel2020} e a remuneração por características do cargo \parencite{erciulescu2022}. Não foi encontrada, porém, aplicação ao preço de mão de obra terceirizada, que junta fontes em geografias diferentes e poucos dados internos. O autor trabalha no setor, o que deve permitir o uso de dados reais.
+}
+\en{%
+where $p$ is the hourly wage, $c$ the payroll burden, as a fraction of the wage, $h$ the ratio of paid to billable hours and $m$ the margin on price. Management sets $c$, $h$ and $m$; in a new region, nearly all the uncertainty lies in $p$, and each dollar of wage error becomes $(1+c)h/(1-m)$ dollars of rate error. Today, the wage is researched by hand in a few sources, combined through a fixed-weight average, which neither measures uncertainty nor distinguishes precise from imprecise sources. The question is whether weighting the sources by precision has lower error than this average in areas with no history of their own. Small area estimation, well established in official statistics \parencite{rao2015}, deals with this kind of problem and has been applied to wages, such as average wages of small businesses by district \parencite{dehnel2020} and compensation by job characteristics \parencite{erciulescu2022}. However, no application was found to pricing outsourced labor, which combines sources in different geographies with few internal data. The author works in this industry, which should allow using real data.
+}
+
+\section{\tr{Formulação proposta}{Proposed formulation}}
+
+\pt{%
+Propõe-se o modelo de nível de área de \textcite{fay1979}, escrito aqui para uma ocupação. Seja $y_g$ o logaritmo do salário médio publicado para a área $g$, metropolitana ou não, com variância $\psi_g$ aproximada a partir do erro padrão relativo publicado:
+}
+\en{%
+The proposed model is the area-level model of \textcite{fay1979}, written here for one occupation. Let $y_g$ be the logarithm of the mean wage published for area $g$, metropolitan or not, with variance $\psi_g$ approximated from the published relative standard error:
+}
+\begin{equation}
+\label{eq:modelo}
+y_g = \theta_g + e_g, \quad e_g \sim \mathcal{N}(0, \psi_g), \qquad
+\theta_g = \mathbf{x}_g^\top \bm{\beta} + u_g, \quad u_g \sim \mathcal{N}(0, \sigma_u^2),
+\end{equation}
+\pt{%
+em que $\theta_g$ é o logaritmo do salário verdadeiro da área, $\mathbf{x}_g$ reúne covariáveis públicas, como custo de vida, desemprego e salário mínimo, e $u_g$ é o efeito da área. O preditor pesa a estimativa direta $y_g$ e a regressão pela precisão e é levado à área pequena $a$ da proposta comercial, os três primeiros dígitos do código postal:
+}
+\en{%
+where $\theta_g$ is the logarithm of the area's true wage, $\mathbf{x}_g$ gathers public covariates, such as cost of living, unemployment and minimum wage, and $u_g$ is the area effect. The predictor weights the direct estimate $y_g$ and the regression by precision and is carried to the small area $a$ of the commercial proposal, the first three digits of the ZIP code:
+}
+\begin{equation}
+\label{eq:preditor}
+\hat\theta_g = \gamma_g\, y_g + (1-\gamma_g)\, \mathbf{x}_g^\top \hat{\bm{\beta}}, \qquad
+\gamma_g = \frac{\hat\sigma_u^2}{\hat\sigma_u^2 + \psi_g}, \qquad
+\hat\theta_a = \sum_g \omega_{ag}\, \hat\theta_g, \quad \sum_g \omega_{ag} = 1,
+\end{equation}
+\pt{%
+em que $\omega_{ag}$ é a fração dos endereços comerciais de $a$ que fica em $g$, uma mudança de suporte geográfico \parencite{gotway2002}. Numa área sem estimativa direta, $\gamma_g = 0$ e sobra a regressão. O modelo será comparado com o método atual numa escada em que cada degrau acrescenta uma ideia: M0, a média de pesos fixos; M1, a estimativa direta levada à área pequena pelos pesos $\omega_{ag}$; M2, o modelo das Equações \eqref{eq:modelo} e \eqref{eq:preditor}; M3, um segundo passo com dados internos, que regride no turno a diferença entre o logaritmo do salário pago em cada unidade e $\hat\theta_a$, com intercepto aleatório de unidade, e estima o nível da empresa e o adicional de turno; e M4, faixas conformais \parencite{lei2018}, dadas pelo quantil dos erros absolutos da validação, sobre M0 e sobre o melhor entre M2 e M3. Um degrau só será aceito se reduzir o erro com significância estatística e relevância prática; no empate, fica o mais simples. A incerteza de $p$ chega à taxa por simulação na Equação~\eqref{eq:taxa}.
+}
+\en{%
+where $\omega_{ag}$ is the share of the business addresses of $a$ located in $g$, a change of geographic support \parencite{gotway2002}. In an area with no direct estimate, $\gamma_g = 0$ and only the regression remains. The model will be compared with the current method along a ladder in which each step adds one idea: M0, the fixed-weight average; M1, the direct estimate carried to the small area by the weights $\omega_{ag}$; M2, the model of Equations \eqref{eq:modelo} and \eqref{eq:preditor}; M3, a second step with internal data, which regresses on shift the gap between the logarithm of the wage paid at each site and $\hat\theta_a$, with a random site intercept, and estimates the company's level relative to the market and the shift differential; and M4, conformal bands \parencite{lei2018}, given by the quantile of the absolute validation errors, on M0 and on the best of M2 and M3. A step will only be accepted if it reduces the error with statistical significance and practical relevance; in a tie, the simpler one is kept. The wage uncertainty will be carried through to the rate by simulating $p$ in Equation~\eqref{eq:taxa}.
+}
+
+\section{\tr{Perguntas de pesquisa}{Research questions}}
+
+\pt{%
+A proposta busca responder a três perguntas:
+}
+\en{%
+The proposal seeks to answer three questions:
+}
+\begin{enumerate}[label=\alph*),nosep,leftmargin=*]
+  \item \tr%
+    {Em áreas deixadas de fora do ajuste, o modelo de pequenas áreas tem erro absoluto médio menor que a média de pesos fixos, e quanto desse ganho vem de cada degrau da escada?}%
+    {In areas left out of the fit, does the small area model have a lower mean absolute error than the fixed-weight average, and how much of this gain comes from each step of the ladder?}
+  \item \tr%
+    {As faixas de 90\% do modelo e as conformais contêm cerca de 90\% dos valores observados quando uma área ou unidade inteira fica de fora? A garantia conformal supõe observações permutáveis, o que nesse caso não é automático. As faixas serão comparadas pela cobertura e pelo escore de intervalo, que premia faixas estreitas e penaliza os valores fora delas \parencite{gneiting2007}.}%
+    {Do the model's and the conformal 90\% bands contain about 90\% of the observed values when a whole area or site is left out? The conformal guarantee assumes exchangeable observations, which is not automatic in this case. The bands will be compared by coverage and by the interval score, which rewards narrow bands and penalizes values outside them \parencite{gneiting2007}.}
+  \item \tr%
+    {Quanto o erro do salário pesa na taxa, separado em erros para cima, que arriscam perder a proposta, e para baixo, que reduzem a margem?}%
+    {How much does the wage error weigh on the rate, split into upward errors, which risk losing the proposal, and downward errors, which reduce the margin?}
+\end{enumerate}
+
+\section{\tr{Dados e avaliação}{Data and evaluation}}
+
+\pt{%
+A fonte principal será a pesquisa oficial de salários por ocupação dos Estados Unidos (\textit{Occupational Employment and Wage Statistics}, OEWS), que publica centenas de áreas por ano \parencite{bls2025oews}, com covariáveis de outros órgãos públicos. Os dados internos, sujeitos à autorização da empresa, serão salários agregados por unidade, função e turno e taxas faturadas, em dezenas de unidades, sem dados pessoais. A avaliação será fora da amostra: com dados públicos, cada área metropolitana fica de fora por vez, sem a própria estimativa direta, como uma região nova; com dados internos, cada unidade. Em cada data só entram as edições já publicadas, para evitar vazamento temporal \parencite{kaufman2012}. Antes, um estudo de simulação vai verificar o erro e a cobertura. Se os dados internos não estiverem disponíveis, (a) e (b) serão respondidas só com dados públicos, e (c), com parâmetros fictícios.
+}
+\en{%
+The main source will be the official occupational wage survey of the United States (Occupational Employment and Wage Statistics, OEWS), which publishes hundreds of areas per year \parencite{bls2025oews}, with covariates from other public agencies. The internal data, subject to the company's authorization, will be wages aggregated by site, role and shift and billed rates, from tens of sites, with no personal data. Evaluation will be out of sample: with public data, each metropolitan area is left out in turn, without its own direct estimate, like a new region; with internal data, each site. At each date only the editions already published are used, to avoid temporal leakage \parencite{kaufman2012}. Beforehand, a simulation study will check error and coverage. If internal data are not available, (a) and (b) will be answered with public data alone, and (c) with fictitious parameters.
+}
+
+\section{\tr{Cronograma}{Timeline}}
+
+\pt{%
+O plano é de 24 meses, dentro do prazo máximo de 36, com dados públicos antes dos internos (Quadro~\ref{qua:cronograma}).
+}
+\en{%
+The plan is 24 months, within the 36-month maximum, with public data before internal data (Box~\ref{qua:cronograma}).
+}
+
+\begin{quadro}[!h]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{3pt}
+\caption{\tr{Cronograma por semestre}{Timeline by semester}}
+\label{qua:cronograma}
+\small
+\singlespacing
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{4}{c|}}
+\hline
+\tr{Atividade}{Activity} & S1 & S2 & S3 & S4 \\
+\hline
+\tr{Disciplinas}{Coursework} & \marca & \marca & \marca & \\
+\hline
+\tr{Revisão bibliográfica, base pública e correspondência geográfica}{Literature review, public dataset and geographic correspondence} & \marca & & & \\
+\hline
+\tr{Estudo de simulação e degraus M0 a M2, com validação pública}{Simulation study and steps M0 to M2, with public validation} & & \marca & & \\
+\hline
+\tr{Degraus M3 e M4, comparação completa e primeiro artigo}{Steps M3 and M4, full comparison and first paper} & & & \marca & \\
+\hline
+\tr{Protótipo de calculadora, segundo artigo e dissertação; depósito e defesa}{Calculator prototype, second paper and dissertation; defense} & & & & \marca \\
+\hline
+\end{tabularx}
+\fonte{\tr{Fonte: elaborado pelo autor.}{Source: prepared by the author.}}
+\end{quadro}
+
+\begingroup
+\singlespacing
+\printbibliography[title={\tr{Referências}{References}}]
+\endgroup
+
+\end{document}
