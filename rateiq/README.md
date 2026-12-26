@@ -9,6 +9,10 @@ Segunda ideia de tese, surgida em conversas no trabalho em novembro de 2026. Ain
 ```
 rateiq/
 ├── README.md
+├── proposta/
+│   ├── proposta.tex          proposta curta para conversa (até 2 páginas por versão), bilíngue, no mesmo formato da de staffing/
+│   ├── latexmkrc             força a saída em output/
+│   └── output/               PDFs (PT, EN, cor, P&B): python compilar.py rateiq-proposta
 ├── preprojeto/
 │   ├── admissao.tex          projeto da inscrição, versão completa (cerca de 18 páginas), bilíngue
 │   ├── figuras/              Figura 1 nas quatro variantes, gerada por analise/fig_cadeia.py
