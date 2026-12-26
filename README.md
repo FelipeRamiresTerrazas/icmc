@@ -5,7 +5,7 @@ Mestrado Profissional MECAI (ICMC-USP, ênfase em Ciência de Dados). Três idei
 | Pasta | Ideia | Situação |
 | :-- | :-- | :-- |
 | `risco-patio/` | 1. Risco de acidentes em operações de pátio: modelos hierárquicos de contagem com exposição e telemetria (linha Modelagem de Risco) | Pré-projeto, projeto curto da inscrição, viabilidade e rascunho da dissertação |
-| `rateiq/` | 2. RateIQ: recomendação de salário e taxa de motoristas por região, com dados públicos e internos | Ideia candidata (desde 2026-11-23): notas e projeto da inscrição em versão completa |
+| `rateiq/` | 2. RateIQ: recomendação de salário e taxa de motoristas por região, com dados públicos e internos | Ideia candidata (desde 2026-11-23): proposta curta (2 páginas) para conversa, projeto da inscrição em versão completa e notas |
 | `staffing/` | 3. Dimensionamento e escala de motoristas com demanda incerta: programação inteira estocástica com decisões em múltiplos prazos (linha Pesquisa Operacional) | Ideia candidata (desde 2026-12-06): proposta curta (2 páginas) para conversa, projeto da inscrição em versão completa e notas |
 
 ```
@@ -19,6 +19,7 @@ icmc/
 │   ├── dados/         fora do git
 │   └── resultados/    fora do git
 ├── rateiq/            projeto 2 (ver rateiq/README.md)
+│   ├── proposta/      proposta curta para conversa (proposta.tex), em LaTeX bilíngue
 │   ├── preprojeto/    projeto da inscrição (admissao.tex), versão completa, em LaTeX bilíngue
 │   ├── analise/       script da Figura 1 (cadeia de cálculo, exemplo fictício)
 │   └── notas/         origem e escopo (epics do Jira), ângulo de pesquisa
@@ -49,10 +50,11 @@ icmc/
 Cada documento sai em quatro versões, escolhidas pelo sufixo do PDF: português ou inglês (`_EN`) e colorido ou preto e branco (`_PB`). As figuras acompanham sozinhas (`\arqfig{nome}` pega `nome[_en][_pb].pdf`). Na raiz:
 
 ```
-python compilar.py                          # tudo: os três documentos do projeto 1, o projeto da inscrição do RateIQ e os dois do staffing
+python compilar.py                          # tudo: os três documentos do projeto 1, os do RateIQ e os do staffing
 python compilar.py preprojeto               # só o pré-projeto, 4 versões
 python compilar.py admissao                 # só o projeto curto da inscrição (projeto 1)
 python compilar.py rateiq                   # projeto da inscrição do RateIQ (projeto 2)
+python compilar.py rateiq-proposta          # proposta curta do RateIQ (projeto 2)
 python compilar.py staffing                 # proposta curta do staffing (projeto 3)
 python compilar.py staffing-pre             # projeto da inscrição do staffing, versão completa
 python compilar.py dissertacao --modo pb    # dissertação em P&B, PT e EN
