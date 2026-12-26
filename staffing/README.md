@@ -13,8 +13,9 @@ Terceira ideia de tese, criada em 2026-12-06. Ainda é **candidata**, para uma c
 staffing/
 ├── README.md
 ├── proposta/
-│   ├── proposta.tex      proposta curta para conversa (até 2 páginas por versão), bilíngue
+│   ├── proposta.tex      proposta curta e simples para conversa (até 2 páginas, uma fórmula só), bilíngue
 │   ├── latexmkrc         força a saída em output/
+│   ├── tabelas/          números do exemplo fictício (gerados por analise/exemplo_proposta.py)
 │   └── output/           PDFs (PT, EN, cor, P&B): python compilar.py staffing
 ├── preprojeto/
 │   ├── admissao.tex      projeto da inscrição, versão completa (18 páginas por versão), bilíngue
@@ -23,6 +24,7 @@ staffing/
 │   ├── tabelas/          num_exemplo.tex: macros do exemplo fictício (gerado, não editar)
 │   └── output/           PDFs (PT, EN, cor, P&B): python compilar.py staffing-pre
 ├── analise/
+│   ├── exemplo_proposta.py  exemplo fictício da proposta curta
 │   └── fig_decisoes.py   gera as duas figuras e as macros do exemplo fictício
 └── notas/
     ├── 01-origem-e-escopo.md            problema, formulação, perguntas, dados e riscos, sem nomes nem números internos
