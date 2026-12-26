@@ -18,6 +18,12 @@
   {Driver staffing and scheduling in yard operations under uncertain demand: stochastic integer programming with decisions on multiple horizons}}
 
 \hypersetup{pdftitle={\titulo}}
+% Referencias conferidas em 26/12/2026 (OpenAlex, catalogo de biblioteca ou pagina da fonte):
+% so para estas chaves a nota CONFERIR do .bib some no PDF. Chave nova volta a aparecer
+% marcada ate ser conferida e entrar na lista.
+\DeclareSourcemap{\maps[datatype=bibtex]{\map{
+  \step[fieldsource=entrykey, match=\regexp{\A(vandenbergh2013|kim2015|tadumadze2020|birge2011|bertsimas2004|pochet2006|elmachtoub2022|gneiting2007|agra2018)\Z}, final]
+  \step[fieldset=note, null]}}}
 % Para caber em 2 paginas: fonte de 11 pt, espaco simples, margens menores e titulos
 % proximos do texto (texto para conversa; o edital e a ABNT valem para o pre-projeto)
 \geometry{top=2cm,left=2cm,bottom=2cm,right=2cm}
@@ -33,7 +39,9 @@
 % Referencias: sem o nome da serie dos livros e com 0,15 linha entre elas, em vez da
 % linha inteira da NBR 6023:2018 que o biblatex-abnt impoe (so neste documento, para caber)
 \AtEveryBibitem{\clearfield{series}}
-\appto{\bibsetup}{\setlength{\bibitemsep}{0.15\baselineskip}}
+\appto{\bibsetup}{\setlength{\bibitemsep}{0.15\baselineskip}\emergencystretch=3em}
+% "et al." em italico (ABNT.md, secao 5), tambem nas versoes antigas do biblatex-abnt
+\ifingles\else\DefineBibliographyStrings{brazilian}{andothers={\textit{et al\adddot}}}\fi
 
 % Quadro (ABNT: conteudo textual em grade, com bordas), titulo em cima e fonte embaixo
 \usepackage{newfloat}
@@ -62,7 +70,7 @@
 \section{\tr{Problema e motivação}{Problem and motivation}}
 
 \pt{%
-Operações de pátio logístico movimentam carretas com motoristas de caminhões de manobra, em dezenas de unidades e, em geral, em três turnos de 8 horas. A demanda, em movimentos por unidade, dia e turno, é incerta, mas previsível com intervalos. As decisões de equipe têm prazos diferentes: contratar leva semanas; a escala-padrão por dia da semana e turno é fixada a cada semana; e, perto do dia, é possível remanejar motoristas entre turnos, pedir horas extras limitadas ou chamar sobreaviso ou temporários, cada ação com custo, limite e prazo mínimo próprios. Na prática do setor, costuma-se usar uma regra do tipo
+Operações de pátio logístico movimentam carretas com motoristas de caminhões de manobra, em dezenas de unidades e, em geral, em três turnos de 8 horas. A demanda, em movimentos por unidade, dia e turno, é incerta, mas pode ser prevista com intervalos. As decisões de equipe têm prazos diferentes: contratar leva semanas; a escala-padrão por dia da semana e turno é fixada a cada semana; e, perto do dia, é possível remanejar motoristas entre turnos, pedir horas extras limitadas ou chamar sobreaviso ou temporários, cada ação com custo, limite e prazo mínimo próprios. Na prática do setor, costuma-se usar uma regra do tipo
 }
 \en{%
 Logistics yard operations move trailers with yard truck drivers, at dozens of sites and usually in three 8-hour shifts. Demand, in moves by site, day and shift, is uncertain but forecastable with intervals. Staffing decisions have different lead times: hiring takes weeks; the standard schedule by weekday and shift is set every week; and, close to the day, drivers can be moved between shifts, limited overtime can be requested, or on-call or temporary drivers can be called in, each action with its own cost, limit and minimum lead time. In industry practice, a rule of this form is common
@@ -72,19 +80,19 @@ Logistics yard operations move trailers with yard truck drivers, at dozens of si
 n_{u\tau s} = \max\Bigl\{ m_s,\ \Bigl\lceil \frac{\hat D_{u\tau s}\,(1+\delta)}{\pi_{us}\,H} \Bigr\rceil \Bigr\},
 \end{equation}
 \pt{%
-em que $\hat D_{u\tau s}$ é a previsão pontual de movimentos da unidade $u$ no dia $\tau$ e turno $s$, $\delta$ uma folga fixa, $\pi_{us}$ a produtividade (movimentos por hora paga), $H$ a duração do turno e $m_s$ o mínimo por turno. A folga não depende da incerteza da previsão nem do custo de faltar e de sobrar motorista, e cada prazo é decidido em separado. A pergunta é quanto se ganha com uma decisão ótima sob incerteza. Escala de pessoal é tema clássico da pesquisa operacional \parencite{vandenbergh2013}, e a escala em dois estágios, com ajuste perto da data, foi formulada como programa inteiro estocástico para enfermagem \parencite{kim2015}. Em pátios de carretas, porém, a literatura sequencia os movimentos dos caminhões de manobra com a frota e a equipe dadas, e aponta o dimensionamento sob incerteza como lacuna \parencite{tadumadze2020}. O autor trabalha no setor, o que permitirá usar dados reais.
+em que $\hat D_{u\tau s}$ é a previsão pontual de movimentos da unidade $u$ no dia $\tau$ e turno $s$, $\delta$ uma folga fixa, $\pi_{us}$ a produtividade (movimentos por hora paga), $H$ a duração do turno e $m_s$ o mínimo por turno. A folga não depende da incerteza da previsão nem do custo de faltar e de sobrar motorista, e cada prazo é decidido em separado. A pergunta é quanto se ganha ao trocar essa regra por uma decisão ótima sob incerteza. Escala de pessoal é tema clássico da pesquisa operacional \parencite{vandenbergh2013}, e a escala em dois estágios, com ajuste perto da data, foi formulada como programa inteiro estocástico para enfermagem \parencite{kim2015}. Em pátios de carretas, porém, a literatura sequencia os movimentos dos caminhões de manobra com a frota dada \parencite{tadumadze2020}, e não foi encontrado trabalho que dimensione a equipe de motoristas sob incerteza. O autor trabalha no setor, o que deve permitir o uso de dados reais.
 }
 \en{%
-where $\hat D_{u\tau s}$ is the point forecast of moves at site $u$ on day $\tau$ and shift $s$, $\delta$ a fixed buffer, $\pi_{us}$ the productivity (moves per paid hour), $H$ the shift length and $m_s$ the minimum per shift. The buffer ignores both the forecast uncertainty and the relative cost of too few and too many drivers, and each horizon is decided separately. The question is how much is gained by replacing this rule with an optimal decision under uncertainty. Staff scheduling is a classic operations research topic \parencite{vandenbergh2013}, and two-stage scheduling, with adjustment close to the date, has already been formulated as a stochastic integer program for nursing \parencite{kim2015}. In trailer yards, however, the literature sequences yard truck moves with the fleet and crew given, and points to staffing under uncertainty as a gap \parencite{tadumadze2020}. The author works in this industry, which will allow the use of real data.
+where $\hat D_{u\tau s}$ is the point forecast of moves at site $u$ on day $\tau$ and shift $s$, $\delta$ a fixed buffer, $\pi_{us}$ the productivity (moves per paid hour), $H$ the shift length and $m_s$ the minimum per shift. The buffer ignores both the forecast uncertainty and the relative cost of too few and too many drivers, and each horizon is decided separately. The question is how much is gained by replacing this rule with an optimal decision under uncertainty. Staff scheduling is a classic operations research topic \parencite{vandenbergh2013}, and two-stage scheduling, with adjustment close to the date, has already been formulated as a stochastic integer program for nursing \parencite{kim2015}. In trailer yards, however, the literature sequences yard truck moves with the fleet given \parencite{tadumadze2020}, and no work was found that sizes the driver team under uncertainty. The author works in this industry, which should allow the use of real data.
 }
 
 \section{\tr{Formulação proposta}{Proposed formulation}}
 
 \pt{%
-Propõe-se um programa inteiro estocástico de dois estágios \parencite{birge2011}, depois estendido a multiestágio em horizonte rolante. Ante a escala de enfermagem \parencite{kim2015}, ela acrescenta várias unidades, a produtividade incerta e a contratação como terceiro prazo. No primeiro estágio, antes da demanda, decidem-se a escala-padrão inteira $x_{uds}$, por unidade, dia da semana $d$ e turno, e as contratações $h_u$:
+Propõe-se um programa inteiro estocástico de dois estágios \parencite{birge2011}, depois estendido a multiestágio em horizonte rolante. Em relação à escala de enfermagem \parencite{kim2015}, a formulação acrescenta várias unidades, a produtividade incerta e a contratação como terceiro prazo. No primeiro estágio, antes da demanda, decidem-se a escala-padrão inteira $x_{uds}$, por unidade, dia da semana $d$ e turno, e as contratações $h_u$:
 }
 \en{%
-A two-stage stochastic integer program is proposed \parencite{birge2011}, later extended to a multistage rolling horizon. Compared with nurse scheduling \parencite{kim2015}, it adds multiple sites, uncertain productivity and hiring as a third horizon. In the first stage, before demand is known, the integer standard schedule $x_{uds}$, by site, weekday $d$ and shift, and the hires $h_u$ are decided:
+A two-stage stochastic integer program is proposed \parencite{birge2011}, later extended to a multistage rolling horizon. Compared with nurse scheduling \parencite{kim2015}, the formulation adds multiple sites, uncertain productivity and hiring as a third horizon. In the first stage, before demand is known, the integer standard schedule $x_{uds}$, by site, weekday $d$ and shift, and the hires $h_u$ are decided:
 }
 \begin{equation}
 \label{eq:estagio1}
@@ -93,26 +101,27 @@ A two-stage stochastic integer program is proposed \parencite{birge2011}, later 
 m_s \le x_{uds} \le K_u,\ \sum_{d,s} x_{uds} \le \ell\,(n_u + h_u),\ x,h \in \mathbb{Z}_+,
 \end{equation}
 \pt{%
-em que $K_u$ é o número de tratores, $n_u$ a equipe atual e $\ell$ o número de turnos por motorista na semana. No segundo estágio, em cada cenário $\xi$ de demanda $D$ e produtividade $\pi$, decidem-se o remanejamento entre turnos ($r^+$, $r^-$), as horas extras $o$, com teto $\bar o$ por motorista, o sobreaviso ou temporários $a$ e os movimentos não atendidos $z$, com penalidade (índices $u\tau s$ omitidos):
+em que $K_u$ é o número de caminhões de manobra, $n_u$ a equipe atual, $\ell$ o máximo de turnos por motorista na semana e $Q$ o custo do segundo estágio. Nele, em cada cenário $\xi$ de demanda $D$ e produtividade $\pi$, decidem-se o remanejamento entre turnos ($r^+$, $r^-$), as horas extras $o$, com teto $\bar o$ por motorista, os motoristas de sobreaviso ou temporários $a$, até o limite $\bar a$, e os movimentos não atendidos $z$, com penalidade. Com $y$ a equipe própria do turno e $d(\tau)$ o dia da semana do dia $\tau$ (índices $u\tau s$ omitidos):
 }
 \en{%
-where $K_u$ is the number of tractors, $n_u$ the current team and $\ell$ the number of shifts per driver per week. In the second stage, in each scenario $\xi$ of demand $D$ and productivity $\pi$, the reassignments between shifts ($r^+$, $r^-$), the overtime $o$, capped at $\bar o$ per driver, the on-call or temporary drivers $a$ and the unmet moves $z$, with a penalty, are decided (indices $u\tau s$ omitted):
+where $K_u$ is the number of yard trucks, $n_u$ the current team, $\ell$ the maximum number of shifts per driver per week and $Q$ the second-stage cost. In that stage, in each scenario $\xi$ of demand $D$ and productivity $\pi$, the reassignments between shifts ($r^+$, $r^-$), the overtime $o$, capped at $\bar o$ per driver, the on-call or temporary drivers $a$, up to the limit $\bar a$, and the unmet moves $z$, with a penalty, are decided. With $y$ the shift's own team and $d(\tau)$ the weekday of day $\tau$ (indices $u\tau s$ omitted):
 }
 \begin{equation}
 \label{eq:estagio2}
 \begin{gathered}
 Q(x,h,\xi) = \min \sum_{u,\tau,s} \bigl( c^{\mathrm r} r^+ + c^{\mathrm o} o + c^{\mathrm a} a + c^{\mathrm z} z \bigr)
 \ \ \text{\tr{s.a.}{s.t.}}\ \
-\pi(\xi)\bigl[ H\,(y + a) + o \bigr] + z \ge D(\xi), \\
-y = x_{u d(\tau) s} + r^+ - r^-,\ \
-o \le \bar o\, y,\ \
-\textstyle\sum_s r^+ = \sum_s r^-,\ \
-r^- \le x_{u d(\tau) s},\ \
-r, a \in \mathbb{Z}_+,\ \ o, z \ge 0,
+\pi(\xi)\bigl[ H\,(y + a) + o \bigr] + z \ge D(\xi),\ \ a \le \bar a, \\
+y = x_{u d(\tau) s} + r^+ - r^-,\
+o \le \bar o\, y,\
+\textstyle\sum_s r^+ = \sum_s r^-,\
+r^- \le x_{u d(\tau) s},\
+m_s \le y + a \le K_u,\
+r^{\pm}, a \in \mathbb{Z}_+,\ o, z \ge 0.
 \end{gathered}
 \end{equation}
 \pt{%
-Os cenários sairão de uma previsão probabilística dos movimentos, em quantis ou trajetórias. A formulação será comparada com a regra \eqref{eq:regra}, com o problema do jornaleiro por turno, que escala no quantil $c^{\mathrm f}/(c^{\mathrm f}+c^{\mathrm s})$ da demanda, com $c^{\mathrm f}$ e $c^{\mathrm s}$ os custos de faltar e de sobrar motorista, e com uma versão robusta, de conjunto de incerteza com orçamento \parencite{bertsimas2004}. A estrutura lembra o dimensionamento de lotes capacitado, cujas reformulações e desigualdades válidas serão exploradas \parencite{pochet2006}.
+Os cenários sairão de uma previsão probabilística dos movimentos, em quantis ou trajetórias. A formulação será comparada com a regra \eqref{eq:regra}, com o problema do jornaleiro por turno, que escala no quantil $c^{\mathrm f}/(c^{\mathrm f}+c^{\mathrm s})$ da demanda, com $c^{\mathrm f}$ e $c^{\mathrm s}$ os custos de faltar e de sobrar motorista, e com uma versão robusta, que protege contra um conjunto de incerteza com orçamento \parencite{bertsimas2004}. A estrutura lembra o dimensionamento de lotes capacitado, cujas reformulações e desigualdades válidas serão exploradas \parencite{pochet2006}.
 }
 \en{%
 Scenarios will come from a probabilistic forecast of moves, as quantiles or sample paths. The formulation will be compared with rule \eqref{eq:regra}, with a newsvendor problem per shift, which staffs at the $c^{\mathrm f}/(c^{\mathrm f}+c^{\mathrm s})$ quantile of demand, with $c^{\mathrm f}$ and $c^{\mathrm s}$ the costs of too few and too many drivers, and with a robust version using a budgeted uncertainty set \parencite{bertsimas2004}. The structure resembles capacitated lot sizing, whose reformulations and valid inequalities will be explored \parencite{pochet2006}.
@@ -128,11 +137,11 @@ The proposal seeks to answer three questions:
 }
 \begin{enumerate}[label=\alph*),nosep,leftmargin=*]
   \item \tr%
-    {Qual o valor da solução estocástica (VSS), o custo da robustez ante a regra e o valor de cada ação de curto prazo (horas extras, remanejamento, sobreaviso), comparando versões do modelo com e sem cada uma?}%
-    {What are the value of the stochastic solution (VSS), the price of robustness relative to the rule and the value of each short-term action (overtime, reassignment, on-call), comparing versions of the model with and without each?}
+    {Quanto a decisão estocástica reduz o custo ante a regra e ante a solução determinística (VSS), qual o preço da robustez e quanto vale cada ação de curto prazo, comparando o modelo com e sem ela?}%
+    {How much does the stochastic decision reduce the cost relative to the rule and to the deterministic solution (VSS), what is the price of robustness, and how much is each short-term action worth, comparing the model with and without it?}
   \item \tr%
-    {Quanto a calibração da previsão muda o custo da decisão? A previsão será avaliada pela decisão que induz \parencite{elmachtoub2022}, além de escores próprios como a perda quantílica \parencite{gneiting2007}. Na escala de enfermagem, o ganho relativo do modelo estocástico cresceu com o erro da previsão \parencite{kim2015}; a proposta vai testar se isso se repete e se a calibração explica o ganho melhor que o erro percentual.}%
-    {How much does forecast calibration change the cost of the decision? Forecasts will be evaluated by the decisions they induce \parencite{elmachtoub2022}, besides proper scores such as the pinball loss \parencite{gneiting2007}. In nurse scheduling, the relative gain of the stochastic model grew with forecast error \parencite{kim2015}; the proposal will test whether this holds and whether calibration explains the gain better than percentage error.}
+    {Quanto a calibração da previsão muda o custo da decisão? A previsão será avaliada pela decisão que induz \parencite{elmachtoub2022}, além de escores próprios como a perda quantílica \parencite{gneiting2007}. Na escala de enfermagem, o ganho relativo do modelo estocástico cresceu com o erro da previsão \parencite{kim2015}; será testado se isso se repete e se a calibração o explica melhor que o erro percentual.}%
+    {How much does forecast calibration change the cost of the decision? Forecasts will be evaluated by the decisions they induce \parencite{elmachtoub2022}, besides proper scores such as the pinball loss \parencite{gneiting2007}. In nurse scheduling, the relative gain of the stochastic model grew with forecast error \parencite{kim2015}; it will be tested whether this holds and whether calibration explains it better than percentage error.}
   \item \tr%
     {Que método escala para dezenas de unidades no tempo de uma rotina diária: programação inteira mista por unidade, aproximação por média amostral, inclusive a ajustável \parencite{agra2018}, que fixa as decisões inteiras repetidas entre amostras, Benders, \textit{progressive hedging} ou heurística?}%
     {Which method scales to dozens of sites within a daily routine: mixed-integer programming per site, sample average approximation, including the adjustable version \parencite{agra2018}, which fixes the integer decisions repeated across samples, Benders, progressive hedging or a heuristic?}
