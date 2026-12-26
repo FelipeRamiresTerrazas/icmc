@@ -10,8 +10,9 @@ Segunda ideia de tese, surgida em conversas no trabalho em novembro de 2026. Ain
 rateiq/
 ├── README.md
 ├── proposta/
-│   ├── proposta.tex          proposta curta para conversa (até 2 páginas por versão), bilíngue, no mesmo formato da de staffing/
+│   ├── proposta.tex          proposta curta e simples para conversa (até 2 páginas, uma fórmula só), bilíngue, no mesmo formato da de staffing/
 │   ├── latexmkrc             força a saída em output/
+│   ├── tabelas/              números do exemplo fictício (gerados por analise/exemplo_proposta.py)
 │   └── output/               PDFs (PT, EN, cor, P&B): python compilar.py rateiq-proposta
 ├── preprojeto/
 │   ├── admissao.tex          projeto da inscrição, versão completa (cerca de 18 páginas), bilíngue
@@ -19,6 +20,7 @@ rateiq/
 │   ├── tabelas/              números do exemplo fictício da Figura 1 (num_exemplo.tex), gerados pelo mesmo script
 │   └── output/               PDFs (PT, EN, cor, P&B): python compilar.py rateiq
 ├── analise/
+│   ├── exemplo_proposta.py   exemplo fictício da proposta curta (python rateiq/analise/exemplo_proposta.py)
 │   └── fig_cadeia.py         Figura 1: cadeia de cálculo da taxa, com exemplo fictício (.venv/Scripts/python rateiq/analise/fig_cadeia.py)
 └── notas/
     ├── 01-origem-e-escopo.md     o que as epics do Jira planejam (sem nomes, volumes em ordem de grandeza)
